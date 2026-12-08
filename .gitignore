@@ -1,0 +1,24 @@
+# Proprietary PdaNet reference binaries (never commit)
+*.apk
+*.exe
+PdaNetA*.exe
+PdaNet*.apk
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
