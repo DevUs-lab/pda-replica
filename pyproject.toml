@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pda-replica"
+version = "0.1.0"
+description = "Unofficial Linux client for PdaNet+ USB/Wi-Fi tethering"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "DevUs-lab" }]
+keywords = ["pdanet", "tethering", "proxy", "linux", "adb"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: Proxy Servers",
+]
+
+[project.scripts]
+pdareplica = "pdareplica.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pdareplica*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
