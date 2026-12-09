@@ -53,6 +53,10 @@ def find_adb() -> str:
 
 
 def _run_adb(adb: str, args: Sequence[str]) -> str:
+    options = {}
+    if os.name == "nt":
+        # Avoid a console window flashing in the GUI build.
+        options["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
         completed = subprocess.run(
             [adb, *args],
@@ -61,6 +65,7 @@ def _run_adb(adb: str, args: Sequence[str]) -> str:
             text=True,
             timeout=20,
             check=False,
+            **options,
         )
     except OSError as exc:  # pragma: no cover - platform dependent
         raise TransportError(f"failed to run adb: {exc}") from exc

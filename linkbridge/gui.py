@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import queue
 import threading
 import tkinter as tk
@@ -79,6 +80,7 @@ class App:
         self.status_var = tk.StringVar(value="Ready")
         self.running_var = tk.StringVar(value="Not connected")
 
+        self._set_windows_app_id()
         self._configure_logging()
         self._build_ui()
         self._sync_mode()
@@ -87,6 +89,20 @@ class App:
         self.refresh_devices()
 
     # ------------------------------------------------------------------ logging
+    @staticmethod
+    def _set_windows_app_id() -> None:
+        """Group the taskbar icon correctly on Windows."""
+        if os.name != "nt":
+            return
+        try:
+            import ctypes
+
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+                "DevUsPK.LinkBridge"
+            )
+        except Exception:
+            pass
+
     def _configure_logging(self) -> None:
         logger = logging.getLogger("linkbridge")
         logger.setLevel(logging.INFO)

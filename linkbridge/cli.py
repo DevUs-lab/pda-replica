@@ -34,7 +34,7 @@ DEFAULT_LOCAL_PORT = 18000
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="linkbridge",
-        description="LinkBridge - share your phone's internet with your Linux computer.",
+        description="LinkBridge - share your phone's internet with your computer.",
     )
     parser.add_argument(
         "--version", action="version", version=f"LinkBridge {__version__}"

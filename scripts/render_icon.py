@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter
 SCALE = 8
 SIZE = 128 * SCALE
 ASSETS = Path(__file__).resolve().parent.parent / "linkbridge" / "assets"
+PACKAGING = Path(__file__).resolve().parent.parent / "packaging"
 SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
 
 
@@ -119,6 +120,13 @@ def main() -> None:
         ASSETS / "linkbridge.png", optimize=True
     )
     print("wrote linkbridge/assets/linkbridge.png")
+
+    PACKAGING.mkdir(parents=True, exist_ok=True)
+    master.resize((256, 256), Image.LANCZOS).save(
+        PACKAGING / "linkbridge.ico",
+        sizes=[(size, size) for size in (16, 24, 32, 48, 64, 128, 256)],
+    )
+    print("wrote packaging/linkbridge.ico")
 
 
 if __name__ == "__main__":

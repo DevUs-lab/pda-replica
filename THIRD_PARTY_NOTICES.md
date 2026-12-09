@@ -4,14 +4,17 @@ LinkBridge is an independent application published by **DevUsPK** and developed
 by **Umair Saeed**. It is not affiliated with, endorsed by, or sponsored by the
 authors of PdaNet or FoxFi.
 
-## Bundled code
+## Project code
 
-The LinkBridge source code is original work and is licensed under the MIT
-License. No third-party source code, binaries, icons, or other assets are
-bundled in this repository or in the release packages, except for the project's
-own generated icon files.
+The LinkBridge source code and its generated icon files are original work and
+are licensed under the MIT License.
 
-## Runtime dependencies (not bundled)
+## Runtime dependencies
+
+### Linux packages and source installs
+
+These components are installed separately by the user or the operating system
+package manager and are not bundled:
 
 | Component | Needed for | License |
 | --- | --- | --- |
@@ -19,8 +22,22 @@ own generated icon files.
 | Tcl/Tk | Graphical interface (`linkbridge gui`) | BSD-style Tcl/Tk license |
 | Android platform-tools (`adb`) | USB mode only | Apache License 2.0 |
 
-These are installed separately by the user or by the operating system package
-manager. Their licenses remain in effect.
+### Windows executables
+
+The Windows `LinkBridge.exe` and `linkbridge-cli.exe` builds bundle the Python
+runtime and the Tcl/Tk libraries so that Python does not have to be installed
+separately. Those components remain under their respective licenses:
+
+| Component | License |
+| --- | --- |
+| Python runtime | Python Software Foundation License |
+| Tcl/Tk libraries | BSD-style Tcl/Tk license |
+| PyInstaller bootloader | GPL 2.0 with the PyInstaller exception |
+
+The PyInstaller bootloader is the only third-party executable code embedded in
+the Windows builds. Its source is available at
+<https://github.com/pyinstaller/pyinstaller>. `adb` is still a separate optional
+dependency for USB mode and is not bundled.
 
 ## Optional phone-side software
 
@@ -35,5 +52,6 @@ USB tethering or Wi-Fi hotspot, which does not require LinkBridge.
 
 ## Trademarks
 
-"PdaNet", "FoxFi", "Android", "Linux", and other names are trademarks of their
-respective owners. They are used only for factual compatibility descriptions.
+"PdaNet", "FoxFi", "Android", "Windows", "Linux", and other names are trademarks
+of their respective owners. They are used only for factual compatibility
+descriptions.

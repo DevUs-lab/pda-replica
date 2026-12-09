@@ -12,8 +12,10 @@ All notable changes to LinkBridge are documented here.
 - New graphical desktop application with USB/Wi-Fi mode selection, live log,
   clipboard proxy settings, and an About dialog.
 - New desktop entry, application metadata, and Debian package.
+- Windows GUI (`LinkBridge.exe`) and CLI (`linkbridge-cli.exe`) executables,
+  a per-user setup program, and a portable ZIP.
 - Added portable `install.sh` and `uninstall.sh`.
-- Added GitHub release workflow for wheel, sdist, and `.deb` artifacts.
+- Added GitHub release workflow for Linux and Windows artifacts.
 - Documented Linux dependencies and supported distributions.
 
 ### Preserved
