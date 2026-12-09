@@ -6,11 +6,11 @@ import struct
 import unittest
 from typing import Optional
 
-from pdareplica.proxy import HttpProxy, SocksProxy, split_host_port
+from linkbridge.proxy import HttpProxy, SocksProxy, split_host_port
 
 
 class FakeUpstream:
-    """A tiny stand-in for the PdaNet+ phone proxy."""
+    """A tiny stand-in for the phone's tethering proxy."""
 
     def __init__(self) -> None:
         self.server: Optional[asyncio.AbstractServer] = None

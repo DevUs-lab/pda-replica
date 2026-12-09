@@ -1,4 +1,4 @@
-"""Local HTTP and SOCKS front-ends that relay through the PdaNet+ proxy.
+"""Local HTTP and SOCKS front-ends that relay through the phone's proxy.
 
 The phone runs a standard HTTP proxy with ``CONNECT`` support. This module
 exposes that proxy locally in two shapes:
@@ -21,7 +21,7 @@ import logging
 import struct
 from typing import Dict, List, Optional, Tuple
 
-LOG = logging.getLogger("pdareplica.proxy")
+LOG = logging.getLogger("linkbridge.proxy")
 
 MAX_HEADER = 64 * 1024
 CHUNK = 64 * 1024

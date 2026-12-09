@@ -1,12 +1,12 @@
-"""Device discovery and transport setup for the PdaNet+ phone proxy.
+"""Device discovery and transport setup for the phone tethering proxy.
 
 Two transports are supported:
 
 * USB  -- ``adb forward`` makes the phone's proxy reachable on localhost.
 * Wi-Fi -- the phone's hotspot address is used directly.
 
-Neither transport needs a special handshake: the PdaNet+ app speaks plain
-HTTP proxy (including ``CONNECT``) and SOCKS4/SOCKS5 on port 8000.
+Neither transport needs a special handshake: the compatible phone app speaks
+a plain HTTP proxy (including ``CONNECT``) and SOCKS4/SOCKS5 on port 8000.
 """
 
 from __future__ import annotations
@@ -152,13 +152,13 @@ async def wait_for_proxy(host: str, port: int, timeout: float = 15.0) -> None:
             return
         await asyncio.sleep(0.4)
     raise TransportError(
-        f"could not reach the PdaNet+ proxy at {host}:{port}. "
-        "Start USB/Wi-Fi tethering in the PdaNet+ app and try again."
+        f"could not reach the phone tethering proxy at {host}:{port}. "
+        "Start USB/Wi-Fi tethering in the phone's companion app and try again."
     )
 
 
 async def probe_http_proxy(host: str, port: int, timeout: float = 8.0) -> bool:
-    """Check that ``host:port`` behaves like the PdaNet+ HTTP proxy.
+    """Check that ``host:port`` behaves like the phone's HTTP proxy.
 
     A ``CONNECT`` request is issued against a well-known host. A real proxy
     replies with a status line even when the upstream network is unavailable.

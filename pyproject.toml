@@ -1,29 +1,42 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pda-replica"
-version = "0.1.0"
-description = "Unofficial Linux client for PdaNet+ USB/Wi-Fi tethering"
+name = "linkbridge"
+version = "0.2.0"
+description = "Share your Android phone's internet with your Linux computer over USB or Wi-Fi."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
-authors = [{ name = "DevUs-lab" }]
-keywords = ["pdanet", "tethering", "proxy", "linux", "adb"]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Umair Saeed", email = "umairdevus@gmail.com" }]
+maintainers = [{ name = "DevUsPK", email = "umairdevus@gmail.com" }]
+keywords = ["tethering", "android", "linux", "proxy", "usb", "wifi", "hotspot"]
 classifiers = [
     "Environment :: Console",
+    "Environment :: X11 Applications",
     "Intended Audience :: End Users/Desktop",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Topic :: Internet :: Proxy Servers",
+    "Topic :: System :: Networking",
 ]
 
+[project.urls]
+Homepage = "https://github.com/DevUs-lab/pda-replica"
+Source = "https://github.com/DevUs-lab/pda-replica"
+Issues = "https://github.com/DevUs-lab/pda-replica/issues"
+Support = "https://github.com/DevUs-lab/pda-replica/issues"
+
 [project.scripts]
-pdareplica = "pdareplica.cli:main"
+linkbridge = "linkbridge.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["pdareplica*"]
+include = ["linkbridge*"]
+
+[tool.setuptools.package-data]
+linkbridge = ["assets/*.png"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

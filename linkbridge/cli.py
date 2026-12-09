@@ -1,4 +1,4 @@
-"""Command line entry point for pda-replica."""
+"""Command line entry point for LinkBridge."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from .transport import (
     wait_for_proxy,
 )
 
-LOG = logging.getLogger("pdareplica")
+LOG = logging.getLogger("linkbridge")
 
 DEFAULT_HTTP_PORT = 8888
 DEFAULT_SOCKS_PORT = 1080
@@ -33,19 +33,23 @@ DEFAULT_LOCAL_PORT = 18000
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="pdareplica",
-        description="Unofficial Linux client for PdaNet+ USB/Wi-Fi tethering.",
+        prog="linkbridge",
+        description="LinkBridge - share your phone's internet with your Linux computer.",
     )
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"LinkBridge {__version__}"
+    )
     parser.add_argument(
         "-v", "--verbose", action="store_true", help="enable debug logging"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
+    subparsers.add_parser("gui", help="open the graphical application")
+
     subparsers.add_parser("devices", help="list adb devices")
 
     probe = subparsers.add_parser(
-        "probe", help="check that a PdaNet+ proxy is reachable"
+        "probe", help="check that the phone's tethering proxy is reachable"
     )
     probe.add_argument("--host", required=True, help="phone IP or 127.0.0.1")
     probe.add_argument("--port", type=int, default=DEFAULT_PROXY_PORT)
@@ -128,7 +132,7 @@ async def _probe(host: str, port: int) -> int:
         return 0
     print(
         f"WARN  {host}:{port} is open but did not answer CONNECT; "
-        "is PdaNet+ tethering active?"
+        "start tethering in the phone's companion app and try again."
     )
     return 2
 
@@ -170,7 +174,7 @@ async def _run(args: argparse.Namespace) -> int:
         )
 
         print()
-        print(f"PdaNet+ proxy : {host}:{port}")
+        print(f"Phone proxy   : {host}:{port}")
         if http_port:
             print(f"HTTP proxy    : http://{args.listen}:{http_port}")
         if socks_port:
@@ -209,6 +213,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
 
     try:
+        if args.command == "gui":
+            from .gui import run_gui
+
+            return run_gui()
         if args.command == "devices":
             return _print_devices()
         if args.command == "probe":

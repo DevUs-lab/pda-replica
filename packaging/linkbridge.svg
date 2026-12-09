@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="LinkBridge">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#081426"/>
+      <stop offset="1" stop-color="#12386e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.72" r="0.5">
+      <stop offset="0" stop-color="#2282dc" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2282dc" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#bg)"/>
+  <ellipse cx="64" cy="77" rx="46" ry="36" fill="url(#glow)"/>
+
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M27 84 Q64 12 101 84" stroke="#22d3ee" stroke-width="7"/>
+    <path d="M45.5 57 V84" stroke="#7dd3fc" stroke-width="2.4" stroke-opacity="0.9"/>
+    <path d="M64 48 V84" stroke="#7dd3fc" stroke-width="2.4" stroke-opacity="0.9"/>
+    <path d="M82.5 57 V84" stroke="#7dd3fc" stroke-width="2.4" stroke-opacity="0.9"/>
+  </g>
+
+  <rect x="27" y="48" width="7" height="40" rx="3.5" fill="#60a5fa"/>
+  <rect x="94" y="48" width="7" height="40" rx="3.5" fill="#60a5fa"/>
+  <rect x="18" y="84" width="92" height="10" rx="5" fill="#e8f1ff"/>
+
+  <circle cx="27" cy="89" r="4.5" fill="#22d3ee"/>
+  <circle cx="101" cy="89" r="4.5" fill="#60a5fa"/>
+
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2"/>
+</svg>

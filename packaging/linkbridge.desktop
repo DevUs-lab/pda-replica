@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=LinkBridge
+GenericName=Phone tethering
+Comment=Connect your phone. Share your internet.
+Exec=linkbridge gui
+Icon=linkbridge
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=linkbridge;tether;tethering;hotspot;usb;internet;
+StartupNotify=true
+X-Publisher=DevUsPK
+X-Developer=Umair Saeed
+X-Support=umairdevus@gmail.com

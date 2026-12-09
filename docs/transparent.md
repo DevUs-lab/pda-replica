@@ -1,28 +1,28 @@
 # Transparent tethering (Linux, root)
 
-This recipe routes all traffic through the PdaNet+ phone proxy. It is optional:
-the normal HTTP/SOCKS proxies from `pdareplica run` are enough for browsers and
-most CLI tools.
+This recipe routes all traffic through the phone's tethering proxy. It is
+optional: the normal HTTP/SOCKS proxies from `linkbridge run` are enough for
+browsers and most CLI tools.
 
 The approach is:
 
 ```
 all traffic ──► TUN device (tun0) ──► tun2socks ──► SOCKS5 (127.0.0.1:1080)
-                                                        └─► pda-replica ─► phone
+                                                        └─► LinkBridge ─► phone
 ```
 
-## 1. Start pda-replica
+## 1. Start LinkBridge
 
 Wi-Fi mode:
 
 ```bash
-pdareplica run --host 192.168.49.1 --listen 127.0.0.1
+linkbridge run --host 192.168.49.1 --listen 127.0.0.1
 ```
 
 USB mode:
 
 ```bash
-pdareplica run --usb --listen 127.0.0.1
+linkbridge run --usb --listen 127.0.0.1
 ```
 
 Leave it running.
@@ -57,7 +57,7 @@ sudo ip rule add to 198.18.0.1/15 lookup 100
 ## 4. Keep the phone and local services reachable
 
 In **Wi-Fi mode**, the phone address must not be routed into the tunnel, or
-pda-replica loses its upstream. Find the real gateway first:
+LinkBridge loses its upstream. Find the real gateway first:
 
 ```bash
 ip route show default
@@ -102,4 +102,4 @@ sudo ip route flush table 100
 sudo ip link del tun0
 ```
 
-Stop pda-replica with Ctrl+C; it removes the adb forward automatically.
+Stop LinkBridge with Ctrl+C; it removes the adb forward automatically.
