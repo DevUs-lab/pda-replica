@@ -588,8 +588,9 @@ class App:
             frame,
             text=(
                 "LinkBridge is an independent application. It is not affiliated "
-                "with PdaNet or FoxFi. The phone must run a compatible tethering "
-                "app with tethering activated."
+                "with PdaNet or FoxFi. The phone must run the LinkBridge Android "
+                "companion or another compatible tethering app with sharing "
+                "activated."
             ),
             wraplength=390,
             justify="left",
@@ -613,10 +614,13 @@ class App:
         messagebox.showinfo(
             "Third-party notices",
             "LinkBridge is MIT licensed.\n\n"
-            "Runtime dependencies (not bundled):\n"
+            "Runtime dependencies (not bundled on Linux; bundled in the "
+            "Windows executables):\n"
             "  Python - PSF License\n"
             "  Tcl/Tk - BSD-style license\n"
             "  adb (optional, USB) - Apache License 2.0\n\n"
+            "The LinkBridge Android companion is original MIT-licensed code "
+            "and is not bundled with the desktop app.\n\n"
             "The PdaNet+/FoxFi phone app is proprietary third-party software. "
             "It is not bundled, and LinkBridge is not affiliated with it.\n\n"
             "See THIRD_PARTY_NOTICES.md in the installation directory for "

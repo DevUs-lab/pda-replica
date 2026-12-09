@@ -47,6 +47,15 @@ software: it is **not** distributed with LinkBridge, and no PdaNet code, logo,
 icon, or other asset is included. Compatibility with that application does not
 imply endorsement or partnership.
 
+### LinkBridge Android companion
+
+The first-party companion in `android/` is original code licensed under the same
+MIT License. It uses only the Android framework and the Java standard library;
+it does not bundle third-party SDKs, analytics, or advertising libraries. Its
+launcher and notification icons are generated from LinkBridge's original icon.
+The preview APK is signed with a locally generated debug key, not a public
+certificate authority.
+
 If you prefer not to use a third-party tethering app, use Android's built-in
 USB tethering or Wi-Fi hotspot, which does not require LinkBridge.
 

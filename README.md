@@ -11,19 +11,21 @@ phone's internet connection over **USB** or **Wi-Fi**.
 
 ## Important: how the phone side works
 
-LinkBridge is the **computer side** of the connection. The phone must run a
-compatible tethering app that exposes an HTTP/SOCKS proxy, with tethering
-activated:
+LinkBridge is the **computer side** of the connection, and the repository also
+contains a first-party **Android companion app**. The phone must run a
+tethering app that exposes an HTTP/SOCKS proxy on port 8000:
+
+* **LinkBridge Companion:** install the app from the Android release, press
+  **Start sharing**, then connect from the desktop app over USB or Wi-Fi.
+* **PdaNet+ (FoxFi) is also compatible:** LinkBridge remains independent and
+  does not include any PdaNet code, logo, or other asset.
+
+For either app:
 
 * **USB mode:** the phone must have **USB debugging** enabled; LinkBridge uses
   `adb` to reach the phone's proxy.
-* **Wi-Fi mode:** the computer joins the phone's hotspot / Wi-Fi Direct network
-  and connects to the phone's proxy address.
-
-At the moment, the compatible phone app is **PdaNet+ (FoxFi)**. LinkBridge is an
-independent project: it is not affiliated with PdaNet/FoxFi, and it does not
-include any PdaNet code, logo, or other asset. A first-party LinkBridge Android
-companion is the next development milestone.
+* **Wi-Fi mode:** the computer joins the same network as the phone and connects
+  to the phone's proxy address.
 
 > If you only need ordinary tethering, Android's built-in **USB tethering** or
 > **Wi-Fi hotspot** may already be enough and does not require LinkBridge.
@@ -38,6 +40,7 @@ companion is the next development milestone.
 * Optional transparent, system-wide routing on Linux with tun2socks.
 * Pure Python standard library at runtime: no pip dependencies.
 * Linux installer and `.deb`; Windows setup program and portable ZIP.
+* First-party Android companion app with HTTP `CONNECT` and SOCKS5 support.
 
 ## How it works
 
@@ -69,10 +72,12 @@ The Linux CLI works headless; the GUI needs an X11 or Wayland session.
 
 ### Android phone
 
-* A compatible tethering app (currently **PdaNet+ / FoxFi**) with tethering
-  activated.
+* **LinkBridge Companion** (recommended), or a compatible tethering app such as
+  **PdaNet+ / FoxFi**, with sharing activated.
+* Android 6.0 or newer for the companion app.
 * **USB mode:** Developer options → **USB debugging** enabled.
-* **Wi-Fi mode:** the phone's hotspot or Wi-Fi Direct network.
+* **Wi-Fi mode:** the computer and phone on the same Wi-Fi network, or the
+  phone's hotspot.
 
 See [docs/requirements.md](docs/requirements.md) for the full dependency and
 distribution matrix.
@@ -125,6 +130,19 @@ The installer puts LinkBridge in `~/.local/share/linkbridge`, creates the
 linkbridge gui
 ```
 
+### Android companion
+
+Download `LinkBridge-0.1.0-android.apk` from the **Android companion** release
+(tag `android-v0.1.0`) and install it with USB debugging:
+
+```bash
+adb install -r LinkBridge-0.1.0-android.apk
+```
+
+Or copy the APK to the phone and open it, allowing installs from that app. The
+app is signed with a local debug key, so Android may warn about an unknown
+developer. See [android/README.md](android/README.md) to build it yourself.
+
 ### From source (Linux or Windows)
 
 Linux:
@@ -171,6 +189,9 @@ linkbridge gui
 
 Choose **USB** or **Wi-Fi**, then press **Connect**. The app shows the local
 proxy addresses and copies them to the clipboard with **Copy proxy settings**.
+
+On the phone, open **LinkBridge** and press **Start sharing** first. The
+companion app keeps the proxy alive in a foreground service.
 
 ### Command line
 
@@ -270,6 +291,16 @@ python scripts/render_icon.py
 
 The test suite uses a fake upstream proxy and does not require a phone or adb.
 
+Android companion build and proxy test:
+
+```bash
+python android/build.py          # tests, then builds dist/LinkBridge-0.1.0-android.apk
+python android/build.py --test   # proxy tests only, no Android SDK needed
+```
+
+See [android/README.md](android/README.md) for SDK requirements and install
+steps. The APK build needs JDK 17+ and Android SDK build-tools, but no Gradle.
+
 ## Packaging and releases
 
 Push a tag such as `v0.2.0` to build a GitHub release containing:
@@ -290,19 +321,29 @@ Push a tag such as `v0.2.0` to build a GitHub release containing:
 The Debian package depends on `python3 (>= 3.9)` and `python3-tk`, and
 recommends `adb`.
 
+**Android companion**
+
+Pushing a tag such as `android-v0.1.0` builds and publishes:
+
+* `LinkBridge-0.1.0-android.apk` (preview, debug-signed for sideloading)
+
+The desktop release and the Android companion are versioned separately.
+
 ## Limitations and security
 
 * USB mode assumes the phone's proxy is reachable on TCP port 8000 through
-  `adb forward`. If your phone app only exposes a custom relay socket in USB
-  mode, use Wi-Fi mode or wait for the LinkBridge Android companion.
-* Only TCP is forwarded by the local HTTP/SOCKS front-end. UDP (QUIC, DNS over
-  UDP, WireGuard) is not tunnelled; transparent mode with tun2socks can carry
-  UDP.
-* The local proxy is unauthenticated, matching the phone side. Keep `--listen`
-  on loopback unless you trust the network.
+  `adb forward`. The LinkBridge companion provides this port; PdaNet's custom
+  USB relay socket is still not supported.
+* The Android companion is a TCP proxy, not a VPN. Only TCP is forwarded by the
+  local HTTP/SOCKS front-end. UDP (QUIC, DNS over UDP, WireGuard) is not
+  tunnelled; transparent mode with tun2socks can carry UDP.
+* The phone-side proxy has no authentication and binds to all interfaces. Stop
+  sharing when you are done, and use it only on networks you trust.
+* The local proxy is unauthenticated. Keep `--listen` on loopback unless you
+  trust the network.
 * LinkBridge does not bypass carrier tethering rules by itself; that behaviour,
   if any, comes from the phone-side app.
-* The Windows installer is unsigned for now.
+* The Windows installer and the Android APK are unsigned for store distribution.
 
 ## Third-party notices and license
 

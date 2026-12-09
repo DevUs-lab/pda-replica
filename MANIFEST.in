@@ -8,5 +8,7 @@ include uninstall.sh
 recursive-include linkbridge/assets *.png
 recursive-include packaging *
 recursive-include scripts *.sh *.py *.ps1
+recursive-include android *.java *.py *.md *.xml
+recursive-include android/res *.png
 recursive-include docs *.md
 recursive-include tests *.py

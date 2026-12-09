@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinkBridge</string>
+    <string name="tagline">Connect your phone. Share your internet.</string>
+
+    <string name="status_stopped">Not sharing</string>
+    <string name="status_running">Sharing on port %1$d</string>
+    <string name="details_stopped">Press Start sharing to open the tethering proxy on port 8000.</string>
+    <string name="details_running">USB: run adb forward tcp:18000 tcp:8000 on the computer.\nWi-Fi: connect to this phone on port %1$d.</string>
+    <string name="button_start">Start sharing</string>
+    <string name="button_stop">Stop sharing</string>
+
+    <string name="usb_title">USB</string>
+    <string name="usb_body">1. Enable Developer options and USB debugging.\n2. Connect the USB cable and accept the debugging prompt.\n3. On the computer run: adb forward tcp:18000 tcp:8000\n4. In the LinkBridge desktop app choose USB and press Connect.</string>
+
+    <string name="wifi_title">Wi-Fi</string>
+    <string name="wifi_body">Join the same Wi-Fi network as this phone, or join the phone\'s hotspot, then enter this phone\'s IP address and port 8000 in the LinkBridge desktop app.</string>
+
+    <string name="notice">The proxy has no authentication. Use it only on networks you trust and stop sharing when you are done. Traffic leaves through this app, so your carrier\'s tethering rules may still apply.</string>
+    <string name="footer">DevUsPK · LinkBridge companion</string>
+
+    <string name="action_stop">Stop</string>
+    <string name="channel_name">Tethering proxy</string>
+    <string name="channel_description">Keeps the LinkBridge proxy running in the background.</string>
+    <string name="notification_starting">Starting proxy…</string>
+    <string name="notification_running">Listening on port %1$d</string>
+    <string name="notification_failed">Proxy could not start</string>
+</resources>

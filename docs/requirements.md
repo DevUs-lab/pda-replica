@@ -1,6 +1,7 @@
 # Dependencies and supported systems
 
-This document records the dependency audit for LinkBridge 0.2.0.
+This document records the dependency audit for the LinkBridge 0.2.0 desktop
+app and the 0.1.0 Android companion.
 
 ## Runtime dependencies
 
@@ -35,6 +36,21 @@ install Python. Windows users building from source need Python 3.9+ with Tk.
 | Pillow | any | Regenerating icons during development | No |
 | PyInstaller | 6.x | Building Windows executables | No |
 
+### Android companion
+
+The companion app is normal Android app code with no third-party libraries.
+Building the APK does not require Gradle.
+
+| Component | Version | Why | Bundled in APK? |
+| --- | --- | --- | --- |
+| Android framework | API 23+ device, compiled against API 34+ | App runtime | Platform-provided |
+| JDK | 17+ | `javac`, `keytool`, `jar` | No |
+| Android SDK build-tools | any current release with `aapt2`, `zipalign`, `apksigner` | Building and signing | No |
+| Python | 3.9+ | `android/build.py` | No |
+
+The APK is signed with a locally generated debug key for sideloading. No
+third-party SDKs, analytics, or advertising libraries are included.
+
 ## Graphical environment
 
 * **Linux:** the GUI requires an X11 or Wayland session with Tk available.
@@ -58,6 +74,7 @@ install Python. Windows users building from source need Python 3.9+ with Tk.
 | Arch Linux / Manjaro | Supported via installer | `install.sh` | `tk` | `android-tools` |
 | openSUSE Leap 15.5+ | Supported via installer | `install.sh` | `python3-tk` | `android-tools` |
 | Alpine / musl | Not officially tested | `install.sh` | `py3-tkinter` | `android-tools` |
+| Android 6.0+ (companion) | Supported (preview) | APK | n/a | n/a |
 
 The Python code is architecture-independent and runs on x86_64, ARM64, and other
 Python-supported Linux architectures. The Windows build targets x64; Windows on
@@ -75,6 +92,8 @@ ARM64 may run it under emulation but is not officially tested.
   icons, and documentation.
 * `linkbridge-<version>-py3-none-any.whl` - Python wheel for Linux.
 * `linkbridge-<version>.tar.gz` - source distribution.
+* `LinkBridge-<version>-android.apk` - Android companion, debug-signed for
+  sideloading; built without Gradle.
 
 No proprietary binaries, including PdaNet APKs or desktop executables, are
 included in any package. The Windows executables bundle the Python/Tcl/Tk

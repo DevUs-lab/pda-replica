@@ -18,6 +18,7 @@ SCALE = 8
 SIZE = 128 * SCALE
 ASSETS = Path(__file__).resolve().parent.parent / "linkbridge" / "assets"
 PACKAGING = Path(__file__).resolve().parent.parent / "packaging"
+ANDROID_RES = Path(__file__).resolve().parent.parent / "android" / "res"
 SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
 
 
@@ -127,6 +128,20 @@ def main() -> None:
         sizes=[(size, size) for size in (16, 24, 32, 48, 64, 128, 256)],
     )
     print("wrote packaging/linkbridge.ico")
+
+    for density, size in (
+        ("mdpi", 48),
+        ("hdpi", 72),
+        ("xhdpi", 96),
+        ("xxhdpi", 144),
+        ("xxxhdpi", 192),
+    ):
+        target = ANDROID_RES / f"mipmap-{density}"
+        target.mkdir(parents=True, exist_ok=True)
+        master.resize((size, size), Image.LANCZOS).save(
+            target / "ic_launcher.png", optimize=True
+        )
+        print(f"wrote android/res/mipmap-{density}/ic_launcher.png")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,55 @@
+name: Android companion
+
+on:
+  push:
+    tags:
+      - "android-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run proxy tests and build APK
+        run: python android/build.py
+
+      - name: Verify APK
+        run: |
+          test -f dist/LinkBridge-0.1.0-android.apk
+          ls -l dist/LinkBridge-0.1.0-android.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkbridge-android
+          path: dist/LinkBridge-0.1.0-android.apk
+
+      - name: Publish Android release
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/LinkBridge-0.1.0-android.apk
+          generate_release_notes: true

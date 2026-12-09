@@ -2,6 +2,23 @@
 
 All notable changes to LinkBridge are documented here.
 
+## [Android 0.1.0] - 2026-12-09
+
+### Added
+
+- First-party Android companion app for LinkBridge.
+- HTTP `CONNECT` and SOCKS5 proxy on TCP port 8000, reachable over
+  `adb forward` (USB) or Wi-Fi.
+- Foreground service so the proxy keeps running with the screen off.
+- Start/stop screen with USB and Wi-Fi instructions.
+- Debug-signed APK build script with no Gradle dependency, plus desktop-JVM
+  tests for the proxy core.
+
+### Notes
+
+- Preview release. The APK is signed with a local debug key for sideloading.
+- TCP only; UDP and full-device VPN routing are not provided.
+
 ## [0.2.0] - 2026-12-09
 
 ### Changed

@@ -160,10 +160,10 @@ case ":$PATH:" in
 esac
 
 say ""
-say "Phone side: run a compatible tethering app (currently PdaNet+ / FoxFi)"
-say "with tethering activated. LinkBridge is independent and not affiliated."
-say "  USB   : enable Developer options > USB debugging, then Activate USB Tether"
-say "  Wi-Fi : Activate Wi-Fi Hotspot, then join the phone's network"
+say "Phone side: install the LinkBridge Android companion (or PdaNet+ / FoxFi)"
+say "and press Start sharing. LinkBridge is independent and not affiliated."
+say "  USB   : enable Developer options > USB debugging, then start sharing"
+say "  Wi-Fi : start sharing, then join the phone's network or hotspot"
 say ""
 say "Next:"
 say "  linkbridge gui                     # graphical app (menu: LinkBridge)"
