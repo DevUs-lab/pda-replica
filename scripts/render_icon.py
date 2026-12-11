@@ -129,6 +129,13 @@ def main() -> None:
     )
     print("wrote packaging/linkbridge.ico")
 
+    # The tray icon loads its .ico from the package data at runtime.
+    master.resize((256, 256), Image.LANCZOS).save(
+        ASSETS / "linkbridge.ico",
+        sizes=[(size, size) for size in (16, 24, 32, 48, 64, 128, 256)],
+    )
+    print("wrote linkbridge/assets/linkbridge.ico")
+
     for density, size in (
         ("mdpi", 48),
         ("hdpi", 72),

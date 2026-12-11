@@ -5,7 +5,7 @@ include CHANGELOG.md
 include pyproject.toml
 include install.sh
 include uninstall.sh
-recursive-include linkbridge/assets *.png
+recursive-include linkbridge/assets *.png *.ico *.apk
 recursive-include packaging *
 recursive-include scripts *.sh *.py *.ps1
 recursive-include android *.java *.py *.md *.xml

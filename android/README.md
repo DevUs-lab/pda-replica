@@ -4,14 +4,16 @@ The first-party Android app for LinkBridge. It opens an HTTP `CONNECT` and
 SOCKS5 proxy on TCP port **8000**, so the LinkBridge desktop app can use this
 phone's internet over USB or Wi-Fi.
 
-**Status:** preview, version 0.1.0. The proxy core is covered by an automated
-desktop-JVM test, but the app has not yet been tested on a physical phone in
-this repository's build environment.
+**Status:** preview, version 0.2.1. The proxy core is covered by an automated
+desktop-JVM test and the app runs on a physical Android phone (Infinix X6837)
+over USB.
 
 ## What it does
 
 * Runs a foreground service so the proxy stays alive with the screen off.
 * Accepts HTTP `CONNECT` tunnels and SOCKS5 `CONNECT` requests.
+* Shows **Connected to the computer**, the live download/upload speed, and the
+  data used by the current session while the desktop app is attached.
 * Binds to all interfaces so both `adb forward` (USB) and hotspot clients
   (Wi-Fi) can reach it.
 * Uses only the Android framework and the Java standard library: no third-party
@@ -40,7 +42,7 @@ python android/build.py
 The script runs the proxy tests first and then produces:
 
 ```
-dist/LinkBridge-0.1.0-android.apk
+dist/LinkBridge-0.2.1-android.apk
 ```
 
 Use `python android/build.py --test` to run only the proxy tests, or
@@ -55,7 +57,7 @@ distribution, replace the signing step with your own release keystore.
 With the phone connected and USB debugging enabled:
 
 ```bash
-adb install -r dist/LinkBridge-0.1.0-android.apk
+adb install -r dist/LinkBridge-0.2.1-android.apk
 ```
 
 Or copy the APK to the phone and open it, allowing installation from that app
@@ -63,8 +65,9 @@ when prompted. The package name is `com.devuspk.linkbridge`.
 
 ## Use over USB
 
-1. On the phone, open **LinkBridge** and press **Start sharing**.
-2. Connect the USB cable and accept the USB debugging prompt.
+1. Connect the USB cable and accept the USB debugging prompt.
+2. The Windows desktop app installs this app and starts sharing by itself. To
+   do it by hand, open **LinkBridge** on the phone and press **Start sharing**.
 3. On the computer:
 
    ```bash

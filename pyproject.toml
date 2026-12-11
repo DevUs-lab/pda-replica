@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "linkbridge"
-version = "0.2.1"
+version = "0.2.2"
 description = "Share your Android phone's internet with your Linux or Windows computer over USB or Wi-Fi."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -37,7 +37,7 @@ linkbridge = "linkbridge.cli:main"
 include = ["linkbridge*"]
 
 [tool.setuptools.package-data]
-linkbridge = ["assets/*.png"]
+linkbridge = ["assets/*.png", "assets/*.ico", "assets/*.apk"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

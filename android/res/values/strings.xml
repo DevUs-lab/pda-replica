@@ -4,9 +4,12 @@
     <string name="tagline">Connect your phone. Share your internet.</string>
 
     <string name="status_stopped">Not sharing</string>
-    <string name="status_running">Sharing on port %1$d</string>
+    <string name="status_waiting">Waiting for the computer…</string>
+    <string name="status_connected">Connected to the computer</string>
     <string name="details_stopped">Press Start sharing to open the tethering proxy on port 8000.</string>
-    <string name="details_running">USB: run adb forward tcp:18000 tcp:8000 on the computer.\nWi-Fi: connect to this phone on port %1$d.</string>
+    <string name="details_running">Port %1$d · USB or Wi-Fi</string>
+    <string name="speed_line">Down %1$s/s  ·  Up %2$s/s</string>
+    <string name="data_line">This session: %1$s received · %2$s sent</string>
     <string name="button_start">Start sharing</string>
     <string name="button_stop">Stop sharing</string>
 

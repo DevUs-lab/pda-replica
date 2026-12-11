@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -20,6 +21,10 @@ from typing import Iterable, List, Optional, Sequence
 
 DEFAULT_PROXY_PORT = 8000
 FALLBACK_PROXY_PORT = 8001
+
+COMPANION_PACKAGE = "com.devuspk.linkbridge"
+COMPANION_ACTIVITY = f"{COMPANION_PACKAGE}/.AutoStartActivity"
+COMPANION_EXTRA = "com.devuspk.linkbridge.EXTRA_ACTION"
 
 
 class TransportError(RuntimeError):
@@ -132,6 +137,52 @@ def remove_forward(adb: str, serial: Optional[str], local_port: int) -> None:
         _run_adb(adb, args)
     except TransportError:
         pass
+
+
+def _device_args(serial: Optional[str]) -> List[str]:
+    return ["-s", serial] if serial else []
+
+
+def companion_version(adb: str, serial: Optional[str]) -> Optional[str]:
+    """Return the version name of the installed companion, or ``None``."""
+    try:
+        output = _run_adb(
+            adb, _device_args(serial) + ["shell", "dumpsys", "package", COMPANION_PACKAGE]
+        )
+    except TransportError:
+        return None
+    match = re.search(r"versionName=(\S+)", output)
+    return match.group(1) if match else None
+
+
+def install_companion(adb: str, serial: Optional[str], apk: "os.PathLike[str]") -> None:
+    """Install or upgrade the companion APK on the phone."""
+    _run_adb(adb, _device_args(serial) + ["install", "-r", "-g", str(apk)])
+
+
+def launch_companion(adb: str, serial: Optional[str], action: str = "start") -> None:
+    """Start or stop sharing on the phone without the user touching it."""
+    _run_adb(
+        adb,
+        _device_args(serial)
+        + [
+            "shell",
+            "am",
+            "start",
+            "-n",
+            COMPANION_ACTIVITY,
+            "--es",
+            COMPANION_EXTRA,
+            action,
+        ],
+    )
+
+
+def force_stop_companion(adb: str, serial: Optional[str]) -> None:
+    _run_adb(
+        adb,
+        _device_args(serial) + ["shell", "am", "force-stop", COMPANION_PACKAGE],
+    )
 
 
 async def tcp_open(host: str, port: int, timeout: float = 5.0) -> bool:

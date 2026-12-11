@@ -12,12 +12,17 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import java.util.Locale;
 
 /**
  * Single-screen companion app: start or stop the phone-side proxy and show the
@@ -36,9 +41,17 @@ public class MainActivity extends Activity {
 
     private TextView statusText;
     private TextView detailsText;
+    private TextView speedText;
+    private TextView dataText;
     private TextView messageText;
     private Button toggleButton;
     private boolean receiverRegistered;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable ticker;
+    private long lastBytesUp;
+    private long lastBytesDown;
+    private long lastTick;
 
     private final BroadcastReceiver statusReceiver = new BroadcastReceiver() {
         @Override
@@ -76,6 +89,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
+        stopTicker();
         if (receiverRegistered) {
             unregisterReceiver(statusReceiver);
             receiverRegistered = false;
@@ -128,6 +142,16 @@ public class MainActivity extends Activity {
         detailsText = text(getString(R.string.details_stopped), 13, MUTED, false);
         detailsText.setPadding(0, dp(6), 0, dp(16));
         card.addView(detailsText);
+
+        speedText = text("", 20, ACCENT, true);
+        speedText.setPadding(0, dp(2), 0, dp(4));
+        speedText.setVisibility(View.GONE);
+        card.addView(speedText);
+
+        dataText = text("", 13, MUTED, false);
+        dataText.setPadding(0, dp(0), 0, dp(16));
+        dataText.setVisibility(View.GONE);
+        card.addView(dataText);
 
         toggleButton = new Button(this);
         toggleButton.setText(getString(R.string.button_start));
@@ -220,17 +244,26 @@ public class MainActivity extends Activity {
         }
         if (running) {
             int shownPort = port > 0 ? port : 8000;
-            statusText.setText(getString(R.string.status_running, shownPort));
+            statusText.setText(getString(R.string.status_waiting));
+            statusText.setTextColor(NAVY);
             detailsText.setText(getString(R.string.details_running, shownPort));
             toggleButton.setText(getString(R.string.button_stop));
+            speedText.setVisibility(View.VISIBLE);
+            dataText.setVisibility(View.VISIBLE);
+            startTicker();
+            updateStats();
             GradientDrawable background = new GradientDrawable();
             background.setColor(ACCENT);
             background.setCornerRadius(dp(12));
             toggleButton.setBackground(background);
         } else {
             statusText.setText(getString(R.string.status_stopped));
+            statusText.setTextColor(NAVY);
             detailsText.setText(getString(R.string.details_stopped));
             toggleButton.setText(getString(R.string.button_start));
+            speedText.setVisibility(View.GONE);
+            dataText.setVisibility(View.GONE);
+            stopTicker();
             GradientDrawable background = new GradientDrawable();
             background.setColor(NAVY);
             background.setCornerRadius(dp(12));
@@ -242,6 +275,78 @@ public class MainActivity extends Activity {
             messageText.setText(message);
             messageText.setVisibility(View.VISIBLE);
         }
+    }
+
+    // -------------------------------------------------------------------- traffic
+    private void startTicker() {
+        if (ticker != null) {
+            return;
+        }
+        ProxyServer.Stats stats = ProxyService.getStats();
+        lastBytesUp = stats == null ? 0 : stats.bytesUp;
+        lastBytesDown = stats == null ? 0 : stats.bytesDown;
+        lastTick = SystemClock.elapsedRealtime();
+        ticker = new Runnable() {
+            @Override
+            public void run() {
+                updateStats();
+                handler.postDelayed(this, 1000);
+            }
+        };
+        handler.postDelayed(ticker, 1000);
+    }
+
+    private void stopTicker() {
+        if (ticker != null) {
+            handler.removeCallbacks(ticker);
+            ticker = null;
+        }
+    }
+
+    private void updateStats() {
+        ProxyServer.Stats stats = ProxyService.getStats();
+        if (stats == null) {
+            stopTicker();
+            speedText.setVisibility(View.GONE);
+            dataText.setVisibility(View.GONE);
+            statusText.setText(getString(R.string.status_stopped));
+            statusText.setTextColor(NAVY);
+            return;
+        }
+
+        long now = SystemClock.elapsedRealtime();
+        long elapsed = Math.max(200, now - lastTick);
+        long up = Math.max(0, stats.bytesUp - lastBytesUp) * 1000 / elapsed;
+        long down = Math.max(0, stats.bytesDown - lastBytesDown) * 1000 / elapsed;
+        lastBytesUp = stats.bytesUp;
+        lastBytesDown = stats.bytesDown;
+        lastTick = now;
+
+        long idle = System.currentTimeMillis() - stats.lastActivityMillis;
+        boolean connected = stats.activeTunnels > 0
+                || (stats.bytesUp + stats.bytesDown > 0 && idle < 120000);
+        statusText.setText(getString(
+                connected ? R.string.status_connected : R.string.status_waiting));
+        statusText.setTextColor(connected ? ACCENT : NAVY);
+        speedText.setText(getString(
+                R.string.speed_line, formatBytes(down), formatBytes(up)));
+        dataText.setText(getString(
+                R.string.data_line, formatBytes(stats.bytesDown), formatBytes(stats.bytesUp)));
+    }
+
+    private static String formatBytes(long bytes) {
+        if (bytes < 1024) {
+            return bytes + " B";
+        }
+        double value = bytes / 1024.0;
+        if (value < 1024) {
+            return String.format(Locale.US, "%.1f KB", value);
+        }
+        value /= 1024.0;
+        if (value < 1024) {
+            return String.format(Locale.US, "%.1f MB", value);
+        }
+        return String.format(Locale.US, "%.2f GB", value / 1024.0);
     }
 
     private TextView text(String value, int sizeSp, int color, boolean bold) {

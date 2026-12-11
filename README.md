@@ -13,15 +13,21 @@ phone's internet connection over **USB** or **Wi-Fi**.
 
 LinkBridge is the **computer side** of the connection, and the repository also
 contains the first-party **LinkBridge Android companion app**. The phone runs
-that app, which exposes an HTTP/SOCKS proxy on port 8000:
+that app, which exposes an HTTP/SOCKS proxy on port 8000.
 
-* Install the companion from the Android release and press **Start sharing**.
-* Connect from the desktop app over USB or Wi-Fi.
+On Windows you normally do not touch the phone at all:
+
+* the desktop app **installs the companion** the first time (the APK is bundled
+  with the installer),
+* **starts and stops sharing itself** over USB debugging, and
+* repairs a stuck phone app automatically.
+
+You only enable **Developer options Ã¢â€ â€™ USB debugging** once.
 
 How the phone is reached:
 
-* **USB mode:** the phone must have **USB debugging** enabled; LinkBridge uses
-  `adb` to reach the phone's proxy.
+* **USB mode:** `adb` reaches the phone's proxy over the cable. No root and no
+  administrator rights.
 * **Wi-Fi mode:** the computer joins the same network as the phone and connects
   to the phone's proxy address.
 
@@ -43,7 +49,7 @@ How the phone is reached:
 ## How it works
 
 ```
-apps ──► local HTTP/SOCKS proxy ──► phone tethering proxy ──► mobile data
+apps Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Âº local HTTP/SOCKS proxy Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Âº phone tethering proxy Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€“Âº mobile data
               (LinkBridge)             (phone app, port 8000)
 ```
 
@@ -72,7 +78,7 @@ The Linux CLI works headless; the GUI needs an X11 or Wayland session.
 
 * **LinkBridge Companion** with sharing activated.
 * Android 6.0 or newer for the companion app.
-* **USB mode:** Developer options → **USB debugging** enabled.
+* **USB mode:** Developer options Ã¢â€ â€™ **USB debugging** enabled.
 * **Wi-Fi mode:** the computer and phone on the same Wi-Fi network, or the
   phone's hotspot.
 
@@ -83,16 +89,16 @@ distribution matrix.
 
 ### Windows (recommended)
 
-Download **`LinkBridge-0.2.1-windows-setup.exe`** from
+Download **`LinkBridge-0.2.2-windows-setup.exe`** from
 [Releases](https://github.com/DevUs-lab/pda-replica/releases) and run it.
 The installer is per-user (no administrator rights), adds a **LinkBridge**
 Start Menu shortcut, and can optionally create a desktop shortcut.
 
 The installer is not code-signed yet, so Windows SmartScreen may show a
-warning. Choose **More info → Run anyway** if you trust the download source.
+warning. Choose **More info Ã¢â€ â€™ Run anyway** if you trust the download source.
 
 **Portable option:** download
-`LinkBridge-0.2.1-windows-portable.zip`, extract it anywhere, and run
+`LinkBridge-0.2.2-windows-portable.zip`, extract it anywhere, and run
 `LinkBridge.exe`. For the command line, use `linkbridge-cli.exe`.
 
 For USB mode on Windows, install Android platform-tools and add its
@@ -104,11 +110,11 @@ For USB mode on Windows, install Android platform-tools and add its
 
 #### Debian / Ubuntu package (recommended)
 
-Download `linkbridge_0.2.1_all.deb` from
+Download `linkbridge_0.2.2_all.deb` from
 [Releases](https://github.com/DevUs-lab/pda-replica/releases) and install it:
 
 ```bash
-sudo apt install ./linkbridge_0.2.1_all.deb
+sudo apt install ./linkbridge_0.2.2_all.deb
 ```
 
 The package adds the **LinkBridge** menu entry and the `linkbridge` command.
@@ -129,11 +135,11 @@ linkbridge gui
 
 ### Android companion
 
-Download `LinkBridge-0.1.0-android.apk` from the **Android companion** release
-(tag `android-v0.1.0`) and install it with USB debugging:
+Download `LinkBridge-0.2.1-android.apk` from the **Android companion** release
+(tag `android-v0.2.1`) and install it with USB debugging:
 
 ```bash
-adb install -r LinkBridge-0.1.0-android.apk
+adb install -r LinkBridge-0.2.1-android.apk
 ```
 
 Or copy the APK to the phone and open it, allowing installs from that app. The
@@ -166,7 +172,7 @@ linkbridge gui
 
 ### Uninstall
 
-* **Windows:** Settings → Apps → **LinkBridge** → Uninstall, or run the
+* **Windows:** Settings Ã¢â€ â€™ Apps Ã¢â€ â€™ **LinkBridge** Ã¢â€ â€™ Uninstall, or run the
   uninstaller from the LinkBridge Start Menu folder.
 * **Linux `.deb`:** `sudo apt remove linkbridge`
 * **Linux one-line installer:** run `uninstall.sh` from the repository or the
@@ -174,9 +180,34 @@ linkbridge gui
 
 ## Usage
 
+### Windows: one icon, one click
+
+The installed **LinkBridge** shortcut starts the tray icon. Left click it to
+connect, left click again to disconnect; right click for the menu.
+
+* **Click the icon once** Ã¢â€ â€™ the phone app starts, the USB tunnel opens, the
+  Windows proxy is set, and the icon shows *internet through Ã¢â‚¬Â¦*.
+* **Click again** Ã¢â€ â€™ sharing stops and your previous Windows proxy settings come
+  back exactly.
+* **Right click Ã¢â€ â€™ Open LinkBridge window** Ã¢â€ â€™ the full window (Wi-Fi mode, port
+  settings, log).
+* Launching the shortcut again while the icon is running simply toggles it.
+
+The first run needs Android **platform-tools** (`adb.exe`) on `PATH` and **USB
+debugging** enabled on the phone. The phone app is installed for you.
+
+Command line equivalent:
+
+```powershell
+linkbridge-cli.exe activate   # same as clicking the icon
+linkbridge-cli.exe status
+linkbridge-cli.exe quit
+linkbridge-cli.exe tray --no-connect   # show the icon without connecting
+```
+
 ### Graphical app
 
-**Windows:** open **LinkBridge** from the Start Menu, or run `LinkBridge.exe`.
+**Windows:** right click the tray icon Ã¢â€ â€™ **Open LinkBridge window**.
 
 **Linux:** open **LinkBridge** from the application menu, or run:
 
@@ -187,8 +218,10 @@ linkbridge gui
 Choose **USB** or **Wi-Fi**, then press **Connect**. The app shows the local
 proxy addresses and copies them to the clipboard with **Copy proxy settings**.
 
-On the phone, open **LinkBridge** and press **Start sharing** first. The
-companion app keeps the proxy alive in a foreground service.
+On the phone you can also open **LinkBridge** and press **Start sharing**
+yourself; the companion keeps the proxy alive in a foreground service. While a
+computer is connected, that screen shows **Connected to the computer**, the
+current download and upload speed, and how much data this session has used.
 
 ### Command line
 
@@ -298,7 +331,7 @@ The test suite uses a fake upstream proxy and does not require a phone or adb.
 Android companion build and proxy test:
 
 ```bash
-python android/build.py          # tests, then builds dist/LinkBridge-0.1.0-android.apk
+python android/build.py          # tests, then builds dist/LinkBridge-0.2.1-android.apk
 python android/build.py --test   # proxy tests only, no Android SDK needed
 ```
 
@@ -307,19 +340,19 @@ steps. The APK build needs JDK 17+ and Android SDK build-tools, but no Gradle.
 
 ## Packaging and releases
 
-Push a tag such as `v0.2.1` to build a GitHub release containing:
+Push a tag such as `v0.2.2` to build a GitHub release containing:
 
 **Linux**
 
-* `linkbridge-0.2.1-py3-none-any.whl`
-* `linkbridge-0.2.1.tar.gz`
-* `linkbridge_0.2.1_all.deb`
+* `linkbridge-0.2.2-py3-none-any.whl`
+* `linkbridge-0.2.2.tar.gz`
+* `linkbridge_0.2.2_all.deb`
 * `install.sh` / `uninstall.sh`
 
 **Windows**
 
-* `LinkBridge-0.2.1-windows-setup.exe`
-* `LinkBridge-0.2.1-windows-portable.zip`
+* `LinkBridge-0.2.2-windows-setup.exe`
+* `LinkBridge-0.2.2-windows-portable.zip`
 * `LinkBridge.exe` and `linkbridge-cli.exe` inside the portable ZIP
 
 The Debian package depends on `python3 (>= 3.9)` and `python3-tk`, and
@@ -327,9 +360,9 @@ recommends `adb`.
 
 **Android companion**
 
-Pushing a tag such as `android-v0.1.0` builds and publishes:
+Pushing a tag such as `android-v0.2.1` builds and publishes:
 
-* `LinkBridge-0.1.0-android.apk` (preview, debug-signed for sideloading)
+* `LinkBridge-0.2.1-android.apk` (preview, debug-signed for sideloading)
 
 The desktop release and the Android companion are versioned separately.
 

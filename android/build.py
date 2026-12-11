@@ -24,8 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 PACKAGE = "com.devuspk.linkbridge"
-VERSION_NAME = "0.1.0"
-VERSION_CODE = 1
+VERSION_NAME = "0.2.1"
+VERSION_CODE = 3
 MIN_SDK = 23
 TARGET_SDK = 34
 REQUIRED_TOOLS = ("aapt2", "zipalign")

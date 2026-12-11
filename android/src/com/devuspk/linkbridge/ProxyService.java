@@ -33,6 +33,7 @@ public class ProxyService extends Service implements ProxyServer.Listener {
 
     private static volatile boolean running;
     private static volatile int port;
+    private static volatile ProxyServer active;
 
     private ProxyServer server;
 
@@ -42,6 +43,11 @@ public class ProxyService extends Service implements ProxyServer.Listener {
 
     public static int getPort() {
         return port;
+    }
+
+    public static ProxyServer.Stats getStats() {
+        ProxyServer current = active;
+        return current == null ? null : current.stats();
     }
 
     @Override
@@ -88,6 +94,7 @@ public class ProxyService extends Service implements ProxyServer.Listener {
         try {
             int boundPort = created.start();
             server = created;
+            active = created;
             running = true;
             port = boundPort;
             updateNotification(getString(R.string.notification_running, boundPort));
@@ -107,6 +114,7 @@ public class ProxyService extends Service implements ProxyServer.Listener {
     private void stopProxy() {
         ProxyServer current = server;
         server = null;
+        active = null;
         if (current != null) {
             current.stop();
         }

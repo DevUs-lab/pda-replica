@@ -1,5 +1,6 @@
 # Local reference binaries (never commit)
 *.apk
+!linkbridge/assets/linkbridge-android.apk
 *.exe
 
 # Python

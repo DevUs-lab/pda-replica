@@ -9,8 +9,11 @@ configure a proxy by hand.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
+import tempfile
+from pathlib import Path
 from typing import Dict, Optional
 
 LOG = logging.getLogger("linkbridge.systemproxy")
@@ -21,6 +24,8 @@ DEFAULT_BYPASS = "<local>"
 
 INTERNET_OPTION_REFRESH = 37
 INTERNET_OPTION_SETTINGS_CHANGED = 39
+
+LOCAL_PREFIX = "127.0.0.1:"
 
 
 def supported() -> bool:
@@ -69,6 +74,28 @@ def _notify() -> None:
         LOG.debug("could not notify WinINET about the proxy change", exc_info=True)
 
 
+def _backup_path() -> Path:
+    base = os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()
+    return Path(base) / "LinkBridge" / "proxy-backup.json"
+
+
+def _save_backup(values: Dict[str, object]) -> None:
+    """Keep the previous settings on disk in case the app is killed."""
+    try:
+        path = _backup_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(values), encoding="utf-8")
+    except OSError:
+        LOG.debug("could not save the proxy backup", exc_info=True)
+
+
+def _clear_backup() -> None:
+    try:
+        _backup_path().unlink()
+    except OSError:
+        pass
+
+
 def enable(
     server: str, bypass: str = DEFAULT_BYPASS
 ) -> Optional[Dict[str, object]]:
@@ -79,6 +106,7 @@ def enable(
     if not supported():
         return None
     previous = _read()
+    _save_backup(previous)
     # A PAC script takes precedence over ProxyServer, so clear it for the
     # duration of the session; ``restore`` puts it back.
     _write("AutoConfigURL", None)
@@ -96,6 +124,31 @@ def restore(previous: Optional[Dict[str, object]]) -> None:
     for name in FIELDS:
         _write(name, previous.get(name))
     _notify()
+    _clear_backup()
+
+
+def repair() -> bool:
+    """Undo a session that was killed before it could restore the proxy."""
+    if not supported():
+        return False
+    try:
+        data = json.loads(_backup_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(data, dict):
+        _clear_backup()
+        return False
+    current = str(_read().get("ProxyServer") or "")
+    if not current.startswith(LOCAL_PREFIX):
+        # The user or another program set the proxy since; leave it alone.
+        _clear_backup()
+        return False
+    for name in FIELDS:
+        _write(name, data.get(name))
+    _notify()
+    _clear_backup()
+    LOG.info("restored the proxy settings left by an earlier session")
+    return True
 
 
 def current() -> Optional[str]:

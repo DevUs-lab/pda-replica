@@ -1,6 +1,6 @@
 """LinkBridge - share your phone's internet with your computer."""
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 __product__ = "LinkBridge"
 __publisher__ = "DevUsPK"
 __developer__ = "Umair Saeed"

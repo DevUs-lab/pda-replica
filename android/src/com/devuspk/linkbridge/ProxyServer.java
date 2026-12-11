@@ -19,6 +19,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Small HTTP CONNECT and SOCKS5 proxy server.
@@ -32,6 +34,21 @@ public final class ProxyServer {
         void onLog(String message);
     }
 
+    /** A point-in-time copy of the traffic counters, for the app screen. */
+    public static final class Stats {
+        public final int activeTunnels;
+        public final long bytesUp;
+        public final long bytesDown;
+        public final long lastActivityMillis;
+
+        Stats(int activeTunnels, long bytesUp, long bytesDown, long lastActivityMillis) {
+            this.activeTunnels = activeTunnels;
+            this.bytesUp = bytesUp;
+            this.bytesDown = bytesDown;
+            this.lastActivityMillis = lastActivityMillis;
+        }
+    }
+
     private static final int CONNECT_TIMEOUT_MS = 15000;
     private static final int HEADER_TIMEOUT_MS = 30000;
     private static final int MAX_HEADER_BYTES = 16 * 1024;
@@ -42,6 +59,10 @@ public final class ProxyServer {
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final Set<Socket> sockets =
             Collections.synchronizedSet(new HashSet<Socket>());
+    private final AtomicInteger tunnels = new AtomicInteger();
+    private final AtomicLong bytesUp = new AtomicLong();
+    private final AtomicLong bytesDown = new AtomicLong();
+    private volatile long lastActivity = System.currentTimeMillis();
     private final ExecutorService clients = Executors.newCachedThreadPool(
             new ThreadFactory() {
                 @Override
@@ -108,15 +129,28 @@ public final class ProxyServer {
         return socket == null ? 0 : socket.getLocalPort();
     }
 
+    public Stats stats() {
+        return new Stats(tunnels.get(), bytesUp.get(), bytesDown.get(), lastActivity);
+    }
+
     private void acceptLoop() {
         while (running.get()) {
+            Socket client = null;
             try {
-                Socket client = serverSocket.accept();
+                client = serverSocket.accept();
                 client.setTcpNoDelay(true);
+                lastActivity = System.currentTimeMillis();
                 clients.execute(new ClientTask(client));
             } catch (IOException error) {
+                closeQuietly(client);
                 if (running.get()) {
                     log("accept failed: " + error.getMessage());
+                }
+            } catch (RuntimeException error) {
+                // A client that cannot be queued must never stop accepting.
+                closeQuietly(client);
+                if (running.get()) {
+                    log("client rejected: " + error);
                 }
             }
         }
@@ -354,7 +388,7 @@ public final class ProxyServer {
             @Override
             public void run() {
                 try {
-                    copy(remote.getInputStream(), clientOut);
+                    copy(remote.getInputStream(), clientOut, bytesDown);
                 } catch (IOException ignored) {
                     // Closing the sockets unblocks the client-to-remote copy.
                 } finally {
@@ -366,11 +400,13 @@ public final class ProxyServer {
         pump.setDaemon(true);
         pump.start();
 
+        tunnels.incrementAndGet();
         try {
-            copy(clientIn, remote.getOutputStream());
+            copy(clientIn, remote.getOutputStream(), bytesUp);
         } catch (IOException ignored) {
             // The peer may close either direction at any time.
         } finally {
+            tunnels.decrementAndGet();
             closeQuietly(remote);
             closeQuietly(client);
         }
@@ -381,7 +417,8 @@ public final class ProxyServer {
         }
     }
 
-    private static void copy(InputStream in, OutputStream out) throws IOException {
+    private void copy(InputStream in, OutputStream out, AtomicLong counter)
+            throws IOException {
         byte[] buffer = new byte[BUFFER_SIZE];
         int count;
         while ((count = in.read(buffer)) >= 0) {
@@ -390,6 +427,8 @@ public final class ProxyServer {
             }
             out.write(buffer, 0, count);
             out.flush();
+            counter.addAndGet(count);
+            lastActivity = System.currentTimeMillis();
         }
     }
 

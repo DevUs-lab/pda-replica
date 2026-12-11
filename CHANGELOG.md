@@ -2,6 +2,48 @@
 
 All notable changes to LinkBridge are documented here.
 
+## [0.2.2] - 2026-12-11
+
+### Added
+
+- **Windows tray icon.** The desktop app is now a single icon: one click
+  connects, the next click disconnects. Right click for the menu (open the
+  window, quit). Launching the shortcut again toggles the running icon instead
+  of opening a second copy.
+- The desktop app installs the Android companion by itself the first time (the
+  APK ships with the installer) and starts or stops sharing on the phone over
+  USB debugging, so the phone needs no manual steps.
+- A stuck phone app is restarted automatically before reporting a failure.
+- The desktop app checks the phone proxy with a real `CONNECT` and keeps
+  retrying while the phone app starts, instead of trusting `adb forward` (which
+  accepts connections even when the phone port is closed).
+- The previous Windows proxy settings are kept on disk, so a crashed or killed
+  session is repaired the next time the app starts.
+- `linkbridge tray`, `activate`, `toggle`, `status`, and `quit` commands.
+
+### Changed
+
+- `LinkBridge.exe` starts the tray icon instead of the window. The window is
+  still available from the tray menu, for Wi-Fi mode and port settings.
+
+## [Android 0.2.1] - 2026-12-11
+
+### Added
+
+- The companion screen now shows **Connected to the computer** while the
+  desktop app is using it, the live download and upload speed, and how much
+  data the current session has received and sent.
+- The proxy counts bytes per tunnel and keeps accepting clients even if one
+  client cannot be handled.
+
+## [Android 0.2.0] - 2026-12-11
+
+### Added
+
+- Invisible `AutoStartActivity` so the desktop app can start or stop sharing
+  without the user touching the phone.
+- The installer grants the notification permission, so sharing starts silently.
+
 ## [0.2.1] - 2026-12-11
 
 ### Added

@@ -47,6 +47,24 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser("gui", help="open the graphical application")
 
+    tray = subparsers.add_parser(
+        "tray", help="run the Windows tray icon (one click to connect)"
+    )
+    tray.add_argument(
+        "--no-connect",
+        action="store_true",
+        help="start the icon without connecting",
+    )
+    subparsers.add_parser(
+        "activate", help="connect or disconnect through the tray icon"
+    )
+    for name, summary in (
+        ("toggle", "toggle the running tray icon"),
+        ("status", "print the tray icon status"),
+        ("quit", "close the running tray icon"),
+    ):
+        subparsers.add_parser(name, help=summary)
+
     subparsers.add_parser("devices", help="list adb devices")
 
     probe = subparsers.add_parser(
@@ -229,6 +247,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             from .gui import run_gui
 
             return run_gui()
+        if args.command == "tray":
+            from .tray import run_tray
+
+            return run_tray(connect_on_start=not args.no_connect)
+        if args.command == "activate":
+            from .tray import activate
+
+            return activate()
+        if args.command in ("toggle", "status", "quit"):
+            from .tray import command
+
+            return command(args.command)
         if args.command == "devices":
             return _print_devices()
         if args.command == "probe":
