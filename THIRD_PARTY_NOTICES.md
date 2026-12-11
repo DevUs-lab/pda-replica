@@ -1,8 +1,7 @@
 # Third-party notices
 
 LinkBridge is an independent application published by **DevUsPK** and developed
-by **Umair Saeed**. It is not affiliated with, endorsed by, or sponsored by the
-authors of PdaNet or FoxFi.
+by **Umair Saeed**.
 
 ## Project code
 
@@ -39,13 +38,7 @@ the Windows builds. Its source is available at
 <https://github.com/pyinstaller/pyinstaller>. `adb` is still a separate optional
 dependency for USB mode and is not bundled.
 
-## Optional phone-side software
-
-LinkBridge communicates with the tethering proxy exposed by a compatible
-Android application. The PdaNet+ / FoxFi application is proprietary third-party
-software: it is **not** distributed with LinkBridge, and no PdaNet code, logo,
-icon, or other asset is included. Compatibility with that application does not
-imply endorsement or partnership.
+## Phone-side software
 
 ### LinkBridge Android companion
 
@@ -56,11 +49,11 @@ launcher and notification icons are generated from LinkBridge's original icon.
 The preview APK is signed with a locally generated debug key, not a public
 certificate authority.
 
-If you prefer not to use a third-party tethering app, use Android's built-in
-USB tethering or Wi-Fi hotspot, which does not require LinkBridge.
+The companion is the phone side of LinkBridge. If you prefer not to use it, use
+Android's built-in USB tethering or Wi-Fi hotspot, which does not require
+LinkBridge.
 
 ## Trademarks
 
-"PdaNet", "FoxFi", "Android", "Windows", "Linux", and other names are trademarks
-of their respective owners. They are used only for factual compatibility
-descriptions.
+"Android", "Windows", "Linux", and other names are trademarks of their
+respective owners. They are used only for factual descriptions.

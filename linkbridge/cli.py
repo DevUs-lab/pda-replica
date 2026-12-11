@@ -10,6 +10,7 @@ import sys
 from typing import List, Optional
 
 from . import __version__
+from . import systemproxy
 from .proxy import start_proxy_servers
 from .transport import (
     DEFAULT_PROXY_PORT,
@@ -97,6 +98,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="local SOCKS proxy port (0 disables)",
     )
     run.add_argument(
+        "--system-proxy",
+        action="store_true",
+        help="set the Windows system proxy to the local HTTP proxy while running",
+    )
+    run.add_argument(
         "--upstream",
         help="override upstream proxy as HOST:PORT (skips adb/wifi setup)",
     )
@@ -147,6 +153,7 @@ async def _run(args: argparse.Namespace) -> int:
     adb: Optional[str] = None
     serial: Optional[str] = None
     forwarded = False
+    proxy_snapshot: Optional[dict] = None
 
     try:
         if args.upstream:
@@ -172,6 +179,9 @@ async def _run(args: argparse.Namespace) -> int:
         servers = await start_proxy_servers(
             host, port, args.listen, http_port, socks_port
         )
+        if args.system_proxy and http_port and systemproxy.supported():
+            proxy_snapshot = systemproxy.enable(f"127.0.0.1:{http_port}")
+            print(f"System proxy   : 127.0.0.1:{http_port}")
 
         print()
         print(f"Phone proxy   : {host}:{port}")
@@ -199,6 +209,8 @@ async def _run(args: argparse.Namespace) -> int:
                 with contextlib.suppress(Exception):
                     await server.wait_closed()
     finally:
+        if proxy_snapshot is not None:
+            systemproxy.restore(proxy_snapshot)
         if forwarded and adb is not None:
             remove_forward(adb, serial, args.local_port)
     return 0

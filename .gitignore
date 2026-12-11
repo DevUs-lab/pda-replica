@@ -1,8 +1,6 @@
-# Proprietary PdaNet reference binaries (never commit)
+# Local reference binaries (never commit)
 *.apk
 *.exe
-PdaNetA*.exe
-PdaNet*.apk
 
 # Python
 __pycache__/

@@ -1,6 +1,6 @@
 # Dependencies and supported systems
 
-This document records the dependency audit for the LinkBridge 0.2.0 desktop
+This document records the dependency audit for the LinkBridge 0.2.1 desktop
 app and the 0.1.0 Android companion.
 
 ## Runtime dependencies
@@ -95,7 +95,7 @@ ARM64 may run it under emulation but is not officially tested.
 * `LinkBridge-<version>-android.apk` - Android companion, debug-signed for
   sideloading; built without Gradle.
 
-No proprietary binaries, including PdaNet APKs or desktop executables, are
-included in any package. The Windows executables bundle the Python/Tcl/Tk
+No proprietary third-party binaries or desktop executables are included in any
+package. The Windows executables bundle the Python/Tcl/Tk
 runtimes and the PyInstaller bootloader under their respective licenses; see
 `THIRD_PARTY_NOTICES.md`.

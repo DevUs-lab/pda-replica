@@ -160,7 +160,7 @@ case ":$PATH:" in
 esac
 
 say ""
-say "Phone side: install the LinkBridge Android companion (or PdaNet+ / FoxFi)"
+say "Phone side: install the LinkBridge Android companion from the release page"
 say "and press Start sharing. LinkBridge is independent and not affiliated."
 say "  USB   : enable Developer options > USB debugging, then start sharing"
 say "  Wi-Fi : start sharing, then join the phone's network or hotspot"

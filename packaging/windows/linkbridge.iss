@@ -1,12 +1,12 @@
 ; Inno Setup script for the LinkBridge Windows installer.
 ;
 ; Build with:
-;   iscc /DMyAppVersion=0.2.0 /DMySourceDir=..\..\dist\windows packaging\windows\linkbridge.iss
+;   iscc /DMyAppVersion=0.2.1 /DMySourceDir=..\..\dist\windows packaging\windows\linkbridge.iss
 ;
 ; The build-windows.ps1 script passes both defines automatically.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.2.0"
+  #define MyAppVersion "0.2.1"
 #endif
 
 #ifndef MySourceDir

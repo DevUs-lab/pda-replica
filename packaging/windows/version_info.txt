@@ -14,12 +14,12 @@ VSVersionInfo(
       StringTable('040904B0', [
         StringStruct('CompanyName', 'DevUsPK'),
         StringStruct('FileDescription', 'LinkBridge - phone tethering for Windows'),
-        StringStruct('FileVersion', '0.2.0'),
+        StringStruct('FileVersion', '0.2.1'),
         StringStruct('InternalName', 'LinkBridge'),
         StringStruct('LegalCopyright', 'Copyright (c) 2026 DevUsPK (Umair Saeed)'),
         StringStruct('OriginalFilename', 'LinkBridge.exe'),
         StringStruct('ProductName', 'LinkBridge'),
-        StringStruct('ProductVersion', '0.2.0')
+        StringStruct('ProductVersion', '0.2.1')
       ])
     ]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])

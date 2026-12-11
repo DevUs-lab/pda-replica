@@ -1,8 +1,8 @@
 # LinkBridge Companion (Android)
 
 The first-party Android app for LinkBridge. It opens an HTTP `CONNECT` and
-SOCKS5 proxy on TCP port **8000**, so the LinkBridge desktop app can share this
-phone's internet over USB or Wi-Fi without a third-party tethering app.
+SOCKS5 proxy on TCP port **8000**, so the LinkBridge desktop app can use this
+phone's internet over USB or Wi-Fi.
 
 **Status:** preview, version 0.1.0. The proxy core is covered by an automated
 desktop-JVM test, but the app has not yet been tested on a physical phone in
@@ -122,5 +122,4 @@ Android SDK.
   use it as a proxy.
 * Traffic leaves through this app, so carrier tethering detection and plan rules
   may still apply. LinkBridge does not promise to bypass them.
-* LinkBridge is independent software by DevUsPK (developer Umair Saeed) and is
-  not affiliated with PdaNet or FoxFi.
+* LinkBridge is independent software by DevUsPK (developer Umair Saeed).

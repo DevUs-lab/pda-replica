@@ -2,6 +2,21 @@
 
 All notable changes to LinkBridge are documented here.
 
+## [0.2.1] - 2026-12-11
+
+### Added
+
+- On Windows, the desktop app now points the system proxy at LinkBridge while a
+  session is active and restores the previous settings when it stops, so
+  browsers and other Windows apps work without manual proxy setup.
+- `linkbridge run --system-proxy` for the same behaviour from the command line.
+
+### Changed
+
+- The app now explains what it does in its own terms; references to other
+  tethering products were removed from the interface, docs, and notices.
+- Clearer error message when another program already uses the local proxy ports.
+
 ## [Android 0.1.0] - 2026-12-09
 
 ### Added
@@ -46,6 +61,6 @@ All notable changes to LinkBridge are documented here.
 
 ### Added
 
-- Initial Linux HTTP/SOCKS client for the PdaNet+ phone proxy.
+- Initial Linux HTTP/SOCKS client for the phone tethering proxy.
 - USB (`adb forward`) and Wi-Fi transport support.
 - Command-line interface with `devices`, `probe`, and `run`.

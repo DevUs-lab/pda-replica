@@ -12,15 +12,13 @@ phone's internet connection over **USB** or **Wi-Fi**.
 ## Important: how the phone side works
 
 LinkBridge is the **computer side** of the connection, and the repository also
-contains a first-party **Android companion app**. The phone must run a
-tethering app that exposes an HTTP/SOCKS proxy on port 8000:
+contains the first-party **LinkBridge Android companion app**. The phone runs
+that app, which exposes an HTTP/SOCKS proxy on port 8000:
 
-* **LinkBridge Companion:** install the app from the Android release, press
-  **Start sharing**, then connect from the desktop app over USB or Wi-Fi.
-* **PdaNet+ (FoxFi) is also compatible:** LinkBridge remains independent and
-  does not include any PdaNet code, logo, or other asset.
+* Install the companion from the Android release and press **Start sharing**.
+* Connect from the desktop app over USB or Wi-Fi.
 
-For either app:
+How the phone is reached:
 
 * **USB mode:** the phone must have **USB debugging** enabled; LinkBridge uses
   `adb` to reach the phone's proxy.
@@ -72,8 +70,7 @@ The Linux CLI works headless; the GUI needs an X11 or Wayland session.
 
 ### Android phone
 
-* **LinkBridge Companion** (recommended), or a compatible tethering app such as
-  **PdaNet+ / FoxFi**, with sharing activated.
+* **LinkBridge Companion** with sharing activated.
 * Android 6.0 or newer for the companion app.
 * **USB mode:** Developer options → **USB debugging** enabled.
 * **Wi-Fi mode:** the computer and phone on the same Wi-Fi network, or the
@@ -86,7 +83,7 @@ distribution matrix.
 
 ### Windows (recommended)
 
-Download **`LinkBridge-0.2.0-windows-setup.exe`** from
+Download **`LinkBridge-0.2.1-windows-setup.exe`** from
 [Releases](https://github.com/DevUs-lab/pda-replica/releases) and run it.
 The installer is per-user (no administrator rights), adds a **LinkBridge**
 Start Menu shortcut, and can optionally create a desktop shortcut.
@@ -95,7 +92,7 @@ The installer is not code-signed yet, so Windows SmartScreen may show a
 warning. Choose **More info → Run anyway** if you trust the download source.
 
 **Portable option:** download
-`LinkBridge-0.2.0-windows-portable.zip`, extract it anywhere, and run
+`LinkBridge-0.2.1-windows-portable.zip`, extract it anywhere, and run
 `LinkBridge.exe`. For the command line, use `linkbridge-cli.exe`.
 
 For USB mode on Windows, install Android platform-tools and add its
@@ -107,11 +104,11 @@ For USB mode on Windows, install Android platform-tools and add its
 
 #### Debian / Ubuntu package (recommended)
 
-Download `linkbridge_0.2.0_all.deb` from
+Download `linkbridge_0.2.1_all.deb` from
 [Releases](https://github.com/DevUs-lab/pda-replica/releases) and install it:
 
 ```bash
-sudo apt install ./linkbridge_0.2.0_all.deb
+sudo apt install ./linkbridge_0.2.1_all.deb
 ```
 
 The package adds the **LinkBridge** menu entry and the `linkbridge` command.
@@ -225,8 +222,15 @@ Useful options for `run`:
 | `--socks-port` | `1080` | local SOCKS proxy port (`0` disables) |
 | `--serial` | auto | adb device serial |
 | `--wait` | `15` | seconds to wait for the phone proxy |
+| `--system-proxy` | off | set the Windows system proxy while running |
 
 ### Use the proxies
+
+On Windows the desktop app and `run --system-proxy` set the system proxy for you,
+so Edge, Chrome, and other apps that follow Windows proxy settings need no
+configuration. The previous settings come back when you disconnect.
+
+Everything else can use the local endpoints directly.
 
 Linux / macOS-style shells:
 
@@ -303,19 +307,19 @@ steps. The APK build needs JDK 17+ and Android SDK build-tools, but no Gradle.
 
 ## Packaging and releases
 
-Push a tag such as `v0.2.0` to build a GitHub release containing:
+Push a tag such as `v0.2.1` to build a GitHub release containing:
 
 **Linux**
 
-* `linkbridge-0.2.0-py3-none-any.whl`
-* `linkbridge-0.2.0.tar.gz`
-* `linkbridge_0.2.0_all.deb`
+* `linkbridge-0.2.1-py3-none-any.whl`
+* `linkbridge-0.2.1.tar.gz`
+* `linkbridge_0.2.1_all.deb`
 * `install.sh` / `uninstall.sh`
 
 **Windows**
 
-* `LinkBridge-0.2.0-windows-setup.exe`
-* `LinkBridge-0.2.0-windows-portable.zip`
+* `LinkBridge-0.2.1-windows-setup.exe`
+* `LinkBridge-0.2.1-windows-portable.zip`
 * `LinkBridge.exe` and `linkbridge-cli.exe` inside the portable ZIP
 
 The Debian package depends on `python3 (>= 3.9)` and `python3-tk`, and
@@ -332,8 +336,7 @@ The desktop release and the Android companion are versioned separately.
 ## Limitations and security
 
 * USB mode assumes the phone's proxy is reachable on TCP port 8000 through
-  `adb forward`. The LinkBridge companion provides this port; PdaNet's custom
-  USB relay socket is still not supported.
+  `adb forward`, which the LinkBridge companion provides.
 * The Android companion is a TCP proxy, not a VPN. Only TCP is forwarded by the
   local HTTP/SOCKS front-end. UDP (QUIC, DNS over UDP, WireGuard) is not
   tunnelled; transparent mode with tun2socks can carry UDP.
@@ -341,6 +344,9 @@ The desktop release and the Android companion are versioned separately.
   sharing when you are done, and use it only on networks you trust.
 * The local proxy is unauthenticated. Keep `--listen` on loopback unless you
   trust the network.
+* On Windows, LinkBridge runs as a proxy. The taskbar network icon reports the
+  physical adapter, not the proxy, so it can still say "no internet" while apps
+  are online through LinkBridge.
 * LinkBridge does not bypass carrier tethering rules by itself; that behaviour,
   if any, comes from the phone-side app.
 * The Windows installer and the Android APK are unsigned for store distribution.
@@ -348,8 +354,8 @@ The desktop release and the Android companion are versioned separately.
 ## Third-party notices and license
 
 LinkBridge is MIT licensed. See [LICENSE](LICENSE) and
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No proprietary PdaNet binaries
-or assets are distributed in this repository.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No proprietary third-party
+binaries or assets are distributed in this repository.
 
 ## Support
 

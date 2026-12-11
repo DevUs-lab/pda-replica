@@ -24,6 +24,7 @@ from . import (
     __support_email__,
     __version__,
 )
+from . import systemproxy
 from .proxy import start_proxy_servers
 from .transport import (
     DEFAULT_PROXY_PORT,
@@ -385,6 +386,7 @@ class App:
         active_serial: Optional[str] = None
         forwarded = False
         servers: List[asyncio.AbstractServer] = []
+        proxy_snapshot: Optional[Dict[str, object]] = None
 
         try:
             if mode == "usb":
@@ -414,13 +416,33 @@ class App:
             LOG.info("Waiting for the phone tethering proxy...")
             await wait_for_proxy(upstream_host, upstream_port, timeout=20.0)
 
-            servers = await start_proxy_servers(
-                upstream_host,
-                upstream_port,
-                "127.0.0.1",
-                http_port or None,
-                socks_port or None,
-            )
+            try:
+                servers = await start_proxy_servers(
+                    upstream_host,
+                    upstream_port,
+                    "127.0.0.1",
+                    http_port or None,
+                    socks_port or None,
+                )
+            except OSError as exc:
+                raise TransportError(
+                    f"could not listen on the local proxy ports ({exc}). "
+                    "Another LinkBridge window or another program may be using them."
+                ) from exc
+            if http_port and systemproxy.supported():
+                try:
+                    proxy_snapshot = systemproxy.enable(f"127.0.0.1:{http_port}")
+                except OSError:
+                    LOG.warning(
+                        "could not change the system proxy settings; set the "
+                        "proxy manually if your apps stay offline",
+                        exc_info=True,
+                    )
+                else:
+                    LOG.info(
+                        "System proxy set to 127.0.0.1:%s for this session.",
+                        http_port,
+                    )
             parts = []
             if http_port:
                 parts.append(f"HTTP http://127.0.0.1:{http_port}")
@@ -432,6 +454,9 @@ class App:
 
             await stop.wait()
         finally:
+            if proxy_snapshot is not None:
+                systemproxy.restore(proxy_snapshot)
+                LOG.info("Restored the previous system proxy settings.")
             for server in servers:
                 server.close()
             for server in servers:
@@ -498,7 +523,13 @@ class App:
                     self._append_log("WARN", str(event[1]))
                 elif kind == "running":
                     self.running_var.set(f"Connected — {event[1]}")
-                    self.status_var.set("Tethering is active.")
+                    if systemproxy.supported():
+                        self.status_var.set(
+                            "Internet is active. Apps that use Windows proxy "
+                            "settings now go through LinkBridge."
+                        )
+                    else:
+                        self.status_var.set("Tethering is active.")
                     self._set_running(True)
                 elif kind == "error":
                     self.running_var.set("Not connected")
@@ -587,10 +618,8 @@ class App:
         ttk.Label(
             frame,
             text=(
-                "LinkBridge is an independent application. It is not affiliated "
-                "with PdaNet or FoxFi. The phone must run the LinkBridge Android "
-                "companion or another compatible tethering app with sharing "
-                "activated."
+                "LinkBridge is an independent application. The phone runs the "
+                "LinkBridge Android companion with sharing activated."
             ),
             wraplength=390,
             justify="left",
@@ -621,8 +650,6 @@ class App:
             "  adb (optional, USB) - Apache License 2.0\n\n"
             "The LinkBridge Android companion is original MIT-licensed code "
             "and is not bundled with the desktop app.\n\n"
-            "The PdaNet+/FoxFi phone app is proprietary third-party software. "
-            "It is not bundled, and LinkBridge is not affiliated with it.\n\n"
             "See THIRD_PARTY_NOTICES.md in the installation directory for "
             "the full notice.",
             parent=self.root,
