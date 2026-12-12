@@ -32,11 +32,14 @@ separately. Those components remain under their respective licenses:
 | Python runtime | Python Software Foundation License |
 | Tcl/Tk libraries | BSD-style Tcl/Tk license |
 | PyInstaller bootloader | GPL 2.0 with the PyInstaller exception |
+| Android platform-tools (`adb.exe` and its DLLs) | Apache License 2.0 |
 
-The PyInstaller bootloader is the only third-party executable code embedded in
-the Windows builds. Its source is available at
-<https://github.com/pyinstaller/pyinstaller>. `adb` is still a separate optional
-dependency for USB mode and is not bundled.
+The PyInstaller bootloader and the Android platform-tools are third-party
+executable code embedded in the Windows builds. The PyInstaller source is at
+<https://github.com/pyinstaller/pyinstaller>; the platform-tools notice ships in
+`platform-tools/NOTICE.txt` next to the installed program. `adb` is bundled so
+USB mode works without a separate platform-tools install on Windows; Linux
+installs still use the distribution `adb` package.
 
 ## Phone-side software
 

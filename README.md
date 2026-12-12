@@ -22,6 +22,9 @@ On Windows you normally do not touch the phone at all:
 * **starts and stops sharing itself** over USB debugging, and
 * repairs a stuck phone app automatically.
 
+The Windows build **bundles its own `adb`**, so you never install
+platform-tools or run adb commands yourself.
+
 You only enable **Developer options Ã¢â€ â€™ USB debugging** once.
 
 How the phone is reached:
@@ -39,6 +42,8 @@ How the phone is reached:
 * Desktop GUI for Linux and Windows plus a scriptable CLI.
 * USB tethering through `adb forward`, no root or administrator rights required.
 * Wi-Fi / hotspot tethering through the phone's proxy address.
+* Shares the phone's active VPN: the phone-side proxy opens every connection
+  through the phone's default route, so a system-wide VPN is carried to the PC.
 * Local HTTP proxy and SOCKS5/SOCKS4a proxy for browsers and command-line
   tools.
 * Optional transparent, system-wide routing on Linux with tun2socks.
@@ -70,7 +75,7 @@ upstream protocol has to be understood.
 | Operating system | Any current glibc distribution | Windows 10/11 x64 |
 | Python | 3.9+ (source/installer) | Bundled in the Windows executables |
 | Tkinter | `python3-tk` / `python3-tkinter` / `tk` | Bundled in the Windows executables |
-| `adb` | USB mode only | USB mode only |
+| `adb` | USB mode only | Bundled, no install needed (USB mode only) |
 
 The Linux CLI works headless; the GUI needs an X11 or Wayland session.
 
@@ -92,7 +97,8 @@ distribution matrix.
 Download **`LinkBridge-0.2.2-windows-setup.exe`** from
 [Releases](https://github.com/DevUs-lab/pda-replica/releases) and run it.
 The installer is per-user (no administrator rights), adds a **LinkBridge**
-Start Menu shortcut, and can optionally create a desktop shortcut.
+Start Menu shortcut, includes `adb` for USB mode, and can optionally create a
+desktop shortcut.
 
 The installer is not code-signed yet, so Windows SmartScreen may show a
 warning. Choose **More info Ã¢â€ â€™ Run anyway** if you trust the download source.
@@ -101,10 +107,9 @@ warning. Choose **More info Ã¢â€ â€™ Run anyway** if you trust the do
 `LinkBridge-0.2.2-windows-portable.zip`, extract it anywhere, and run
 `LinkBridge.exe`. For the command line, use `linkbridge-cli.exe`.
 
-For USB mode on Windows, install Android platform-tools and add its
-`platform-tools` folder to `PATH` so that `adb.exe` is available:
-
-<https://developer.android.com/tools/releases/platform-tools>
+For USB mode, just enable **Developer options > USB debugging** once on the
+phone. The Windows installer already includes `adb`; you do not need to
+download platform-tools.
 
 ### Linux
 
@@ -193,8 +198,8 @@ connect, left click again to disconnect; right click for the menu.
   settings, log).
 * Launching the shortcut again while the icon is running simply toggles it.
 
-The first run needs Android **platform-tools** (`adb.exe`) on `PATH` and **USB
-debugging** enabled on the phone. The phone app is installed for you.
+The first run needs **USB debugging** enabled on the phone. `adb` is bundled
+with the Windows app and runs automatically; the phone app is installed for you.
 
 Command line equivalent:
 
@@ -370,6 +375,9 @@ The desktop release and the Android companion are versioned separately.
 
 * USB mode assumes the phone's proxy is reachable on TCP port 8000 through
   `adb forward`, which the LinkBridge companion provides.
+* A system-wide VPN on the phone is shared automatically. If the VPN app is a
+  **per-app** VPN, add LinkBridge to that app's allowed list, or its traffic
+  will bypass the VPN.
 * The Android companion is a TCP proxy, not a VPN. Only TCP is forwarded by the
   local HTTP/SOCKS front-end. UDP (QUIC, DNS over UDP, WireGuard) is not
   tunnelled; transparent mode with tun2socks can carry UDP.

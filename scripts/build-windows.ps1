@@ -19,6 +19,7 @@
 [CmdletBinding()]
 param(
     [string]$Python = "python",
+    [string]$PlatformTools = "",
     [switch]$SkipInstaller
 )
 
@@ -94,6 +95,58 @@ if ($LASTEXITCODE -ne 0) {
 foreach ($doc in @("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md")) {
     Copy-Item (Join-Path $root $doc) (Join-Path $outDir $doc) -Force
 }
+
+# --------------------------------------------------------- bundle platform-tools
+# Ship adb beside LinkBridge.exe so USB mode never asks the user to install
+# platform-tools or run adb commands.
+function Find-PlatformTools {
+    param([string]$Explicit)
+    $candidates = @()
+    if ($Explicit) { $candidates += $Explicit }
+    if ($env:LINKBRIDGE_PLATFORM_TOOLS) { $candidates += $env:LINKBRIDGE_PLATFORM_TOOLS }
+    foreach ($var in @("ANDROID_HOME", "ANDROID_SDK_ROOT")) {
+        $value = [Environment]::GetEnvironmentVariable($var)
+        if ($value) { $candidates += (Join-Path $value "platform-tools") }
+    }
+    $candidates += (Join-Path $root "platform-tools")
+    foreach ($candidate in $candidates) {
+        if (Test-Path (Join-Path $candidate "adb.exe")) { return $candidate }
+    }
+    return $null
+}
+
+$platformToolsDir = Find-PlatformTools -Explicit $PlatformTools
+if (-not $platformToolsDir) {
+    Write-Host "Downloading Android platform-tools..."
+    $archive = Join-Path $workRoot "platform-tools-windows.zip"
+    $extract = Join-Path $workRoot "platform-tools-download"
+    if (Test-Path $extract) { Remove-Item -Recurse -Force $extract }
+    New-Item -ItemType Directory -Force $extract | Out-Null
+    Invoke-WebRequest -UseBasicParsing `
+        -Uri "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" `
+        -OutFile $archive
+    Expand-Archive -Path $archive -DestinationPath $extract -Force
+    $platformToolsDir = Join-Path $extract "platform-tools"
+}
+if (-not (Test-Path (Join-Path $platformToolsDir "adb.exe"))) {
+    throw "Could not find adb.exe in $platformToolsDir"
+}
+
+$bundledTools = Join-Path $outDir "platform-tools"
+if (Test-Path $bundledTools) { Remove-Item -Recurse -Force $bundledTools }
+New-Item -ItemType Directory -Force $bundledTools | Out-Null
+foreach ($file in @("adb.exe", "AdbWinApi.dll", "AdbWinUsbApi.dll")) {
+    $source = Join-Path $platformToolsDir $file
+    if (-not (Test-Path $source)) {
+        throw "Missing $file in $platformToolsDir"
+    }
+    Copy-Item $source $bundledTools -Force
+}
+$notice = Join-Path $platformToolsDir "NOTICE.txt"
+if (Test-Path $notice) {
+    Copy-Item $notice $bundledTools -Force
+}
+Write-Host "Bundled adb from $platformToolsDir"
 
 $zipPath = Join-Path $root "dist\LinkBridge-$version-windows-portable.zip"
 if (Test-Path $zipPath) {

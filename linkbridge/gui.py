@@ -295,8 +295,9 @@ class App:
             if serial is None:
                 messagebox.showerror(
                     "No USB device",
-                    "No authorized adb device found.\n\n"
+                    "No authorized USB device found.\n\n"
                     "Enable USB debugging on the phone, connect the cable, and "
+                    "tap Allow on the 'Allow USB debugging?' prompt, then "
                     "press Refresh.",
                     parent=self.root,
                 )
@@ -555,7 +556,8 @@ class App:
             self.device_var.set("No USB device found")
             self._append_log(
                 "WARN",
-                "No authorized adb device. Enable USB debugging and reconnect.",
+                "No authorized USB device. Enable USB debugging, then tap Allow "
+                "on the phone's 'Allow USB debugging?' prompt.",
             )
 
     def _load_window_icon(self) -> None:

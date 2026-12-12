@@ -46,6 +46,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#MySourceDir}\LinkBridge.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MySourceDir}\linkbridge-cli.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MySourceDir}\platform-tools\*"; DestDir: "{app}\platform-tools"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#MySourceDir}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MySourceDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MySourceDir}\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion

@@ -31,7 +31,7 @@ install Python. Windows users building from source need Python 3.9+ with Tk.
 
 | Component | Version | Why | Bundled? |
 | --- | --- | --- | --- |
-| Android platform-tools (`adb`) | any current release | USB mode forwarding | No |
+| Android platform-tools (`adb`) | any current release | USB mode forwarding | Windows builds: yes; Linux: no |
 | `tun2socks` | v2.x | Optional transparent routing on Linux | No |
 | Pillow | any | Regenerating icons during development | No |
 | PyInstaller | 6.x | Building Windows executables | No |
@@ -64,7 +64,7 @@ third-party SDKs, analytics, or advertising libraries are included.
 
 | System | Status | Install method | Tk | adb |
 | --- | --- | --- | --- | --- |
-| Windows 10/11 x64 | Supported | `.exe` setup, portable ZIP | bundled | platform-tools |
+| Windows 10/11 x64 | Supported | `.exe` setup, portable ZIP | bundled | bundled |
 | Debian 12+ | Supported | `.deb`, `install.sh` | `python3-tk` | `adb` |
 | Ubuntu 22.04+ | Supported | `.deb`, `install.sh` | `python3-tk` | `adb` |
 | Linux Mint 21+ | Supported | `.deb`, `install.sh` | `python3-tk` | `adb` |

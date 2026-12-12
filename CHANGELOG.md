@@ -2,6 +2,25 @@
 
 All notable changes to LinkBridge are documented here.
 
+## [Unreleased]
+
+### Added
+
+- The Windows builds bundle `adb` (Android platform-tools) next to the
+  executables, so USB mode no longer asks the user to install platform-tools or
+  run adb commands. `LINKBRIDGE_ADB` and `ADB` still override the lookup.
+- Clear guidance when the phone is connected but has not authorized the
+  computer, when it is offline, and when several devices are attached.
+
+### Changed
+
+- A bundled `platform-tools` folder is preferred over `PATH`, so a matching
+  `adb` is used when one ships with the app.
+
+### Fixed
+
+- `adb devices` server chatter is no longer parsed as a device.
+
 ## [0.2.2] - 2026-12-11
 
 ### Added

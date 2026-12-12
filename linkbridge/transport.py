@@ -16,8 +16,9 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
-from typing import Iterable, List, Optional, Sequence
+from typing import Iterable, List, Optional, Sequence, Tuple
 
 DEFAULT_PROXY_PORT = 8000
 FALLBACK_PROXY_PORT = 8001
@@ -42,18 +43,60 @@ class AdbDevice:
         return self.state == "device"
 
 
+def _adb_filenames() -> Tuple[str, ...]:
+    return ("adb.exe", "adb") if os.name == "nt" else ("adb", "adb.exe")
+
+
+def _bundled_roots() -> List[str]:
+    """Directories that may contain a bundled ``platform-tools`` folder.
+
+    The Windows build ships ``platform-tools`` next to ``LinkBridge.exe`` so the
+    user never installs adb. Source checkouts, installed packages, and
+    PyInstaller's extraction directory are searched too.
+    """
+    roots: List[str] = []
+    if getattr(sys, "frozen", False):
+        roots.append(os.path.dirname(os.path.abspath(sys.executable)))
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        roots.append(meipass)
+    package_dir = os.path.dirname(os.path.abspath(__file__))
+    roots.append(os.path.dirname(package_dir))
+    roots.append(package_dir)
+    roots.append(os.path.join(package_dir, "assets"))
+    return roots
+
+
 def find_adb() -> str:
-    """Return the path to the adb executable, or raise TransportError."""
-    candidates = [
-        os.environ.get("ADB"),
-        shutil.which("adb"),
-        shutil.which("adb.exe"),
-    ]
+    """Return the path to the adb executable, or raise TransportError.
+
+    A bundled copy is preferred over ``PATH`` so a private platform-tools build
+    is used when present. ``LINKBRIDGE_ADB`` and ``ADB`` override everything.
+    """
+    candidates: List[str] = []
+    for env_name in ("LINKBRIDGE_ADB", "ADB"):
+        value = os.environ.get(env_name)
+        if value:
+            candidates.append(value)
+    for root in _bundled_roots():
+        for folder in (os.path.join(root, "platform-tools"), root):
+            for name in _adb_filenames():
+                candidates.append(os.path.join(folder, name))
+    on_path = shutil.which("adb") or shutil.which("adb.exe")
+    if on_path:
+        candidates.append(on_path)
+
+    seen = set()
     for candidate in candidates:
-        if candidate and os.path.isfile(candidate):
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        if os.path.isfile(candidate):
             return candidate
     raise TransportError(
-        "adb was not found. Install Android platform-tools and make sure adb is on PATH."
+        "adb was not found. The Windows app ships its own platform-tools; if "
+        "you are running from source, install Android platform-tools and make "
+        "sure adb is on PATH."
     )
 
 
@@ -82,6 +125,20 @@ def _run_adb(adb: str, args: Sequence[str]) -> str:
     return completed.stdout or ""
 
 
+KNOWN_STATES = {
+    "device",
+    "offline",
+    "unauthorized",
+    "recovery",
+    "bootloader",
+    "sideload",
+    "connecting",
+    "authorizing",
+    "unknown",
+    "host",
+}
+
+
 def list_devices(adb: Optional[str] = None) -> List[AdbDevice]:
     """List devices reported by ``adb devices -l``."""
     adb = adb or find_adb()
@@ -89,12 +146,15 @@ def list_devices(adb: Optional[str] = None) -> List[AdbDevice]:
     devices: List[AdbDevice] = []
     for line in output.splitlines()[1:]:
         line = line.strip()
-        if not line:
+        if not line or line.startswith("*"):
             continue
         parts = line.split()
         if len(parts) < 2:
             continue
         serial, state = parts[0], parts[1]
+        if state not in KNOWN_STATES:
+            # Skip adb server chatter such as "daemon started successfully".
+            continue
         model = ""
         for item in parts[2:]:
             if item.startswith("model:"):
@@ -104,21 +164,42 @@ def list_devices(adb: Optional[str] = None) -> List[AdbDevice]:
 
 
 def pick_device(devices: Iterable[AdbDevice], serial: Optional[str] = None) -> AdbDevice:
+    devices = list(devices)
     online = [device for device in devices if device.online]
     if serial:
         for device in online:
             if device.serial == serial:
                 return device
+        for device in devices:
+            if device.serial == serial:
+                raise TransportError(
+                    f"device {serial!r} is {device.state}. Unlock the phone, "
+                    "reconnect the cable, and try again."
+                )
         raise TransportError(f"device {serial!r} is not connected")
     if not online:
+        unauthorized = [d for d in devices if d.state == "unauthorized"]
+        if unauthorized:
+            raise TransportError(
+                "the phone is connected but this computer is not authorized. "
+                "Unlock the phone and tap Allow on the 'Allow USB debugging?' "
+                "prompt (tick 'Always allow'), then try again."
+            )
+        offline = [d for d in devices if d.state == "offline"]
+        if offline:
+            raise TransportError(
+                "the phone is connected but appears offline. Reconnect the USB "
+                "cable, or stop other adb tools and try again."
+            )
         raise TransportError(
-            "no authorized adb device found. Enable USB debugging, connect the "
-            "phone, and confirm the authorization prompt."
+            "no authorized USB device found. Enable USB debugging in the "
+            "phone's Developer options, connect the cable, and confirm the "
+            "authorization prompt."
         )
     if len(online) > 1:
         names = ", ".join(device.serial for device in online)
         raise TransportError(
-            f"multiple adb devices are connected ({names}); choose one with --serial"
+            f"multiple USB devices are connected ({names}); choose one with --serial"
         )
     return online[0]
 
