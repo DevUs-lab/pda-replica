@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import socket
 import tempfile
 from pathlib import Path
 from typing import Dict, Optional
@@ -134,21 +135,37 @@ def repair() -> bool:
     try:
         data = json.loads(_backup_path().read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return False
+        data = None
     if not isinstance(data, dict):
-        _clear_backup()
-        return False
+        data = None
     current = str(_read().get("ProxyServer") or "")
     if not current.startswith(LOCAL_PREFIX):
-        # The user or another program set the proxy since; leave it alone.
-        _clear_backup()
+        if data is not None:
+            # The user or another program set the proxy since; leave it alone.
+            _clear_backup()
         return False
-    for name in FIELDS:
-        _write(name, data.get(name))
+    if _local_proxy_alive(current):
+        # Something is still listening there; it may be another instance.
+        return False
+    if data is not None:
+        for name in FIELDS:
+            _write(name, data.get(name))
+    else:
+        _write("ProxyEnable", 0)
+        _write("ProxyServer", None)
     _notify()
     _clear_backup()
-    LOG.info("restored the proxy settings left by an earlier session")
+    LOG.info("cleared a proxy setting that pointed at a stopped proxy")
     return True
+
+
+def _local_proxy_alive(server: str) -> bool:
+    host, _, port = server.partition(":")
+    try:
+        with socket.create_connection((host, int(port)), timeout=1.5):
+            return True
+    except (OSError, ValueError):
+        return False
 
 
 def current() -> Optional[str]:

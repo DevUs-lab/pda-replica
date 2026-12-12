@@ -20,6 +20,7 @@ import ipaddress
 import logging
 import struct
 from typing import Dict, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 LOG = logging.getLogger("linkbridge.proxy")
 
@@ -291,23 +292,35 @@ class HttpProxy:
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
     ) -> None:
-        if not target.lower().startswith("http://"):
+        if not target.lower().startswith(("http://", "https://")):
             host = lower_headers.get("host")
             if not host:
                 raise ProxyError("origin-form request without a Host header")
             target = f"http://{host}{target}"
 
-        upstream_reader, upstream_writer = await asyncio.wait_for(
-            asyncio.open_connection(self.upstream_host, self.upstream_port),
-            timeout=15.0,
+        parts = urlsplit(target)
+        host = parts.hostname
+        if not host:
+            raise ProxyError(f"request without a host: {target!r}")
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+        path = parts.path or "/"
+        if parts.query:
+            path = f"{path}?{parts.query}"
+
+        upstream_reader, upstream_writer = await _open_upstream_tunnel(
+            self.upstream_host, self.upstream_port, f"{host}:{port}"
         )
         try:
-            lines = [f"{method} {target} {version}"]
+            # The phone proxy only speaks CONNECT, so the request goes into the
+            # tunnel in origin form, exactly as if the browser talked to the
+            # server directly.
+            lines = [f"{method} {path} {version}"]
             for name, value in headers:
                 if name.lower() in {
                     "proxy-connection",
                     "connection",
                     "proxy-authorization",
+                    "keep-alive",
                 }:
                     continue
                 lines.append(f"{name}: {value}")

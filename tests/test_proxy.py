@@ -39,6 +39,18 @@ class FakeUpstream:
                     data = await reader.read(4096)
                     if not data:
                         break
+                    if data.startswith((b"GET ", b"POST ", b"HEAD ")):
+                        # The phone proxy tunnels plain HTTP through CONNECT;
+                        # act like the origin server behind it.
+                        self.requests.append(data)
+                        writer.write(
+                            b"HTTP/1.1 200 OK\r\n"
+                            b"Content-Length: 5\r\n"
+                            b"Connection: close\r\n\r\n"
+                            b"hello"
+                        )
+                        await writer.drain()
+                        break
                     writer.write(data)
                     await writer.drain()
             else:

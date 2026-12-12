@@ -26,6 +26,18 @@ All notable changes to LinkBridge are documented here.
 - `LinkBridge.exe` starts the tray icon instead of the window. The window is
   still available from the tray menu, for Wi-Fi mode and port settings.
 
+### Fixed
+
+- Plain `http://` pages and programs work through the proxy. They used to be
+  rejected by the phone proxy with `501` because only `CONNECT` is accepted;
+  the desktop app now opens a tunnel and sends the request through it.
+- Starting the app clears a Windows proxy setting that points at a LinkBridge
+  proxy which is no longer running, which used to break Chrome and other
+  programs that honour the system proxy (WhatsApp and other apps that ignore
+  it kept working).
+- If another LinkBridge copy still holds the local proxy port, this session
+  uses a free port instead of failing and leaving the system proxy dead.
+
 ## [Android 0.2.1] - 2026-12-11
 
 ### Added

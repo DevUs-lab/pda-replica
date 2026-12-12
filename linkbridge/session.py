@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import socket
 import threading
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
@@ -53,6 +54,28 @@ ON = "on"
 DISCONNECTING = "disconnecting"
 
 StateCallback = Callable[[str, str], None]
+
+
+def _pick_http_port(preferred: int) -> int:
+    """Return ``preferred`` when it is free, otherwise a free port.
+
+    Another LinkBridge (for example an older install) may still hold the
+    default port. Binding elsewhere keeps the system proxy pointed at a
+    working listener instead of a dead one.
+    """
+    for port in (preferred, 0):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            try:
+                sock.bind(("127.0.0.1", port))
+            except OSError:
+                continue
+            chosen = sock.getsockname()[1]
+        if chosen != preferred:
+            LOG.warning(
+                "local proxy port %s is in use; using %s instead", preferred, chosen
+            )
+        return chosen
+    raise TransportError("could not open a local proxy port")
 
 
 class Session:
@@ -204,11 +227,12 @@ class Session:
             if stop.is_set():
                 return
 
+            http_port = _pick_http_port(self._http_port)
             servers = await start_proxy_servers(
-                "127.0.0.1", LOCAL_PORT, "127.0.0.1", self._http_port, None
+                "127.0.0.1", LOCAL_PORT, "127.0.0.1", http_port, None
             )
             if systemproxy.supported():
-                snapshot = systemproxy.enable(f"127.0.0.1:{self._http_port}")
+                snapshot = systemproxy.enable(f"127.0.0.1:{http_port}")
             failed = False
             self._set(ON, f"Internet is active through {self.device}")
 
