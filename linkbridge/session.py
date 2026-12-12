@@ -44,6 +44,7 @@ PHONE_PORT = 8000
 LOCAL_PORT = 18000
 HTTP_PORT = 8888
 COMPANION_VERSION = "0.2.1"
+HEALTH_INTERVAL = 15.0
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 COMPANION_APK = ASSETS / "linkbridge-android.apk"
@@ -236,7 +237,7 @@ class Session:
             failed = False
             self._set(ON, f"Internet is active through {self.device}")
 
-            await stop.wait()
+            await self._keep_alive(stop, adb, serial)
         finally:
             if snapshot is not None:
                 systemproxy.restore(snapshot)
@@ -251,6 +252,40 @@ class Session:
                     await asyncio.to_thread(launch_companion, adb, serial, "stop")
             if not failed:
                 self._set(OFF, "Disconnected")
+
+    async def _keep_alive(
+        self, stop: "asyncio.Event", adb: str, serial: str
+    ) -> None:
+        """Watch the chain while connected and recover a stalled phone app.
+
+        Without this the tray keeps saying "connected" while the phone side
+        has stopped answering, and every program that uses the system proxy
+        fails until the user toggles the icon by hand.
+        """
+        failures = 0
+        while True:
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=HEALTH_INTERVAL)
+                return
+            except TimeoutError:
+                pass
+            if await probe_http_proxy("127.0.0.1", LOCAL_PORT, timeout=8.0):
+                failures = 0
+                continue
+            failures += 1
+            if failures < 3:
+                continue
+            self._set(ON, "Reconnecting to the phone...")
+            with contextlib.suppress(TransportError):
+                await asyncio.to_thread(self._restart_companion, adb, serial)
+            if await self._wait_until_proxy_ready(20.0):
+                failures = 0
+                self._set(ON, f"Internet is active through {self.device}")
+                continue
+            raise TransportError(
+                "the phone stopped answering. Check the USB cable and the "
+                "connection on the phone, then click the icon again."
+            )
 
     @staticmethod
     async def _wait_until_proxy_ready(timeout: float) -> bool:

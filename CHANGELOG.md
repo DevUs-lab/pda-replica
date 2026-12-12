@@ -37,6 +37,10 @@ All notable changes to LinkBridge are documented here.
   it kept working).
 - If another LinkBridge copy still holds the local proxy port, this session
   uses a free port instead of failing and leaving the system proxy dead.
+- While connected the app checks the phone every 15 seconds. If the phone
+  stops answering it restarts the phone app; if that does not help it
+  disconnects and restores the Windows proxy instead of leaving the PC
+  pointed at a dead proxy.
 
 ## [Android 0.2.1] - 2026-12-11
 
